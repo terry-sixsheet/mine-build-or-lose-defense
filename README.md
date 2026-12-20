@@ -1,4 +1,4 @@
-# Mine Build or Lose Defense
+# Lose Defense
 
 A tiny Minecraft-style tower defense. 15 maps, 5 difficulties, a 10-wave campaign, an endless mode with
 20 towers, and online co-op for Endless (up to 10 players). No install, no build step.
