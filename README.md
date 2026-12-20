@@ -1,0 +1,141 @@
+# Mine Build or Lose Defense
+
+A tiny Minecraft-style tower defense. 15 maps, 5 difficulties, a 10-wave campaign, an endless mode with
+20 towers, and online co-op for Endless (up to 10 players). No install, no build step.
+
+## Run it
+
+Double-click `index.html`, or serve the folder:
+
+```powershell
+python -m http.server 8765
+```
+
+then open http://localhost:8765/
+
+## Start screen
+
+1. **Map** – pick one of 15 layouts (thumbnails show the road). Village Loop is the hand-drawn original.
+   The last four (📱 Tall Serpent, Three Pillars, Spiral Drop, Stairwell) are **portrait maps** on a 13×22 grid:
+   tall and narrow so they fill a phone held upright, with tiles about twice as big as the wide maps.
+2. **Difficulty** – the chart shows exactly what each level changes:
+
+| | Enemy HP | Enemy speed | Rewards | Start 💎 | ♥ |
+|---|---|---|---|---|---|
+| Easy | ×0.8 | ×0.9 | ×1.3 | 250 | 15 |
+| Normal | ×1.0 | ×1.0 | ×1.0 | 150 | 10 |
+| Medium | ×1.3 | ×1.05 | ×0.9 | 150 | 8 |
+| Hard | ×1.7 | ×1.15 | ×0.8 | 120 | 6 |
+| Nightmare | ×2.5 | ×1.3 | ×0.7 | 100 | 3 |
+
+3. **Mode** – *Campaign* is the 10-wave game with the 4 core towers. *Endless* plays the same 10 waves, then keeps
+   generating bigger waves forever (+12% enemy HP per wave, more of everything, extra Wardens) and unlocks the
+   16 bonus towers. Your best wave per map and difficulty is remembered.
+
+4. **Co-op (Endless only)** – one player presses **Host co-op** and gets a random 6-digit **join code**.
+   Up to 9 friends (10 players in total) type that code and press **Join**. The host picks the map and difficulty and presses PLAY.
+   - Everyone has **their own emeralds** (each starts with the difficulty's starting money) and their own towers.
+     A coloured P1–P4 badge marks who owns each tower; only the owner can upgrade or sell it.
+   - A kill pays the player whose tower landed the killing blow. Emerald Mines pay their owner. Every player gets the wave bonus.
+   - **Hearts are shared.** Anyone can start the next wave or change the speed.
+   - If a player leaves mid-game, their towers and emeralds go to the host. If the host leaves, the game ends.
+   - It needs internet: players connect peer-to-peer (WebRTC) through the free public PeerJS server, loaded from
+     unpkg.com. Some strict company or school networks block peer-to-peer connections.
+   - The host's computer runs the game. It keeps running if the host switches tabs.
+
+## How to play
+
+- Pick a tower in the right panel (or press its key), click a grass tile to build. Right-click / `Esc` cancels.
+- **On a phone or tablet** the map sits on top and the panel below. Tap a tile once to preview the tower and its
+  range, tap the same tile again to build. The start menu becomes a scrolling single column.
+- Click a built tower to **Upgrade** (max level 3) or **Sell** (70% refund).
+- `Space` or **Start Wave** sends the next wave. `F` cycles game speed ×1 / ×2 / ×3. `M` or the **Sound** button mutes.
+- Sound effects are generated in the browser (Web Audio), so there are no audio files. They start after your first click, which browsers require. Volume and every sound live in the `SFX` block of `index.html`.
+- Enemies walk the dirt path from the purple portal to the village house. Each leak costs hearts.
+- Clear wave 10 to win.
+
+## Towers
+
+| Tower | Cost | Upgrades | What it does |
+|---|---|---|---|
+| Fishing Rod | 60 | 50 / 80 | A standalone rod. Summons **TNT** onto the nearest path point; the TNT runs **backward** along the track. Lv1–2: passes through 2 enemies (damaging them), explodes on the 3rd. Lv3: **explodes on its first hit**, keeps travelling, passes through 10 more enemies, then explodes for good. |
+| Sword | 50 | 40 / 70 | A standalone sword planted in the grass. Short range; every swing hits **all** enemies in range. |
+| Crossbow | 80 | 60 / 100 | A standalone crossbow. Long range, single arrow at the enemy furthest along the path. Shows an aim line to its target. |
+| Player General | 120 | 110 / 160 | The only character tower. Soldiers orbit the General (1 → 5 → 9) and charge enemies that come near. Dead soldiers respawn. |
+
+Towers show their level with coloured pips (grey → purple → gold); Lv3 sparkles. Hover any tower to see its range.
+
+## Bonus towers (Endless mode)
+
+| Tower | Key | Cost | What it does |
+|---|---|---|---|
+| Snow Golem | 5 | 70 | Snowballs **slow** enemies to half speed. |
+| Lava Bucket | 6 | 90 | Short-range **burn aura**: constant damage to everything in range, no cooldown. |
+| Bee Hive | 7 | 85 | Bees chase enemies and **poison** them (damage over time). |
+| Lightning Rod | 8 | 130 | **Chain lightning** that jumps to 3 / 5 / 8 nearby enemies. |
+| TNT Cannon | 9 | 150 | Slow bomb with **splash** damage on impact. |
+| Beacon | 0 | 160 | No attack. **Buffs** damage of every tower in range by +25 / 45 / 70%. |
+| Emerald Mine | Q | 120 | No attack. **Income**: +3 / 6 / 10 emeralds every 5 s. |
+| Jukebox | W | 140 | **Stuns** every enemy in range for 1 / 1.5 / 2 s. |
+| Wither Skull | E | 140 | A skull that **pierces** every enemy along a straight line. |
+| Enderman | R | 170 | **Teleports** the leading enemy 4 / 6 / 8 tiles back down the track. |
+
+| Sniper | T | 350 | Shoots the mob with the **most HP left anywhere on the map**: 1000 / 1750 / 3000 damage, 5.5 s reload, range 100,000,000 tiles. |
+| 4th in Command | Y | 400 | Surrounded by **1 / 5 / 9 Player Generals**, each with 9 soldiers (9 / 45 / 81 soldiers). |
+| 3rd in Command | U | 2,500 | Surrounded by **1 / 5 / 9 maxed 4th in Command** towers (81 / 405 / 729 soldiers). |
+| 2nd in Command | I | 12,000 | Surrounded by **1 / 5 / 9 maxed 3rd in Command** towers (729 / 3,645 / 6,561 soldiers). |
+| 1st in Command | O | 60,000 | Surrounded by **1 / 5 / 9 maxed 2nd in Command** towers (6,561 / 32,805 / 59,049 soldiers). |
+| God | P | 500 | No attack. **Cuts the reload** of every tower in range by 3 / 5 / 6 seconds (never below 0.2 s). |
+
+Each rank's Lv1 is as strong as the rank below at Lv3. A tower only simulates up to 81 soldiers (`SIM_SOLDIERS`); when
+it commands more, each soldier you see stands for several (the tower's info panel says how many), with damage and HP
+multiplied to match, so a 59,049-soldier army doesn't freeze the game.
+
+Set `EXTRA_TOWERS_IN_CAMPAIGN = true` in the config to use them in Campaign too.
+
+## Enemies
+
+| Enemy | HP | Speed | Reward | Hearts lost if it leaks |
+|---|---|---|---|---|
+| Zombie | 1 | slow | 4 | 1 |
+| Spider | 20 | fast | 8 | 1 |
+| Warden | 1000 | very slow | 150 | 5 |
+| Skeleton | 15 | medium | 7 | 1 |
+| Creeper | 30 | medium | 10 | 1 |
+| Witch | 40 | slow | 15 | 1 |
+| Ravager | 350 | slow | 60 | 3 |
+| **Baby Zombie** (boss) | **10,000** | fast (spider speed) | 500 | 10 |
+| **Chicken Jockey** (boss) | **10,000** | fast | 400 | 20 |
+
+Each extra mob has a trick:
+
+- **Skeleton** shoots your General's soldiers from 3 tiles away (4 damage every 1.5 s).
+- **Creeper** explodes when killed: soldiers within 1.5 tiles take 30 damage.
+- **Witch** heals every mob within 1.5 tiles by 6 HP every 2 s. Kill her first.
+- **Ravager** is unstoppable: slow, stun and the Enderman's teleport do nothing to it.
+
+- **Baby Zombie** is the boss: tiny, as fast as a spider, 10,000 HP, a boss bar across the top, and 10 hearts if it leaks.
+  It only appears in **Endless** every 15 waves: one on wave 15, two on wave 30, three on wave 45 … and ignores the Endless HP multiplier.
+  The four campaign towers cannot stop it (it crosses the map taking under 16% damage), so beating it means
+  juggling it with Jukebox stuns, Enderman teleports and Snow Golem slows while everything else pours damage in.
+
+- **Chicken Jockey** is a Baby Zombie riding a chicken. It only appears in **Endless** every 20 waves: one on wave 20,
+  two on wave 40, three on wave 60 … When you kill the 10,000 HP chicken, a fresh **10,000 HP Baby Zombie jumps off**
+  at that spot and keeps running. If the jockey leaks it costs 20 hearts (chicken and baby).
+
+Wardens appear on waves 5, 8 and 10 (two of them). Skeletons start on wave 3, Creepers on 4, the Witch on 6, the Ravager on 7.
+
+## Tuning
+
+Everything is in the `CONFIG` block at the top of the `<script>` in `index.html`:
+`TOWER_DEFS` (prices, upgrade costs, damage, cooldowns, TNT passes per level, soldiers per level, all bonus-tower
+numbers), `ENEMY_DEFS` (HP, speed, rewards), `WAVES`, `DIFFICULTIES` (the chart), `MAPS` (each map is a list of
+tile coordinates; add `cols`/`rows` for a custom grid size and `portrait:true` for a phone map), `genWave` /
+`ENDLESS_HP` (endless scaling), `LEVEL_ACCENT`, `ORBIT_SPEED`, `MAX_PLAYERS` and `PLAYER_COLORS` (co-op), `SIM_SOLDIERS`, `MIN_COOLDOWN` (God tower floor).
+The General's Lv3 soldier count is `soldiers:[1,5,9]` in `TOWER_DEFS.general`.
+
+## Your own art
+
+Drop PNG files into `assets/` using the names in `assets/README.md`. The game loads them automatically and
+falls back to the built-in pixel art for any file that is missing. See `GPT_ASSET_PROMPTS.md` for ready-made
+prompts to generate the art with GPT.
