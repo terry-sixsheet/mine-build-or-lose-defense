@@ -3,14 +3,15 @@
   :root{ --bg:#141414; --panel:#2a2a2a; --panel2:#1f1f1f; --line:#000; --text:#f0f0f0; --muted:#9a9a9a; --accent:#55c35a; --gold:#f2c94c; --red:#e04b4b; }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="%23141414"/><rect width="4" height="4" fill="%23181818"/><rect x="4" y="4" width="4" height="4" fill="%23181818"/></svg>');
-        color:var(--text); font-family:"Courier New", Courier, monospace; display:flex; justify-content:center; align-items:flex-start; min-height:100vh; }
-  #wrap{ display:flex; margin:12px; border:4px solid #000; box-shadow:0 0 0 3px #555, 0 12px 30px rgba(0,0,0,.6); }
-  #stage{ position:relative; }
+        color:var(--text); font-family:"Courier New", Courier, monospace; min-height:100vh; }
+  /* Layout: the map fills whatever space is left and fitCanvas() scales it to fit; the panel scrolls on its own */
+  #wrap{ display:flex; height:calc(100vh - 24px); height:calc(100dvh - 24px); margin:12px; border:4px solid #000; box-shadow:0 0 0 3px #555, 0 12px 30px rgba(0,0,0,.6); }
+  #stage{ position:relative; flex:1 1 auto; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; background:#000; overflow:hidden; }
   canvas{ display:block; image-rendering:pixelated; image-rendering:crisp-edges; background:#000; cursor:crosshair; }
-  #stage > canvas{ width:min(1248px, calc(100vw - 330px)); height:auto; }
-  #stage.portrait > canvas{ width:auto; height:min(800px, calc(100vh - 40px)); max-width:calc(100vw - 330px); }   /* tall phone maps on desktop */
-  #stage.portrait{ display:flex; justify-content:center; }
-  #panel{ width:280px; background:var(--panel); padding:12px; display:flex; flex-direction:column; gap:10px; border-left:4px solid #000; }
+  #stage > canvas{ max-width:100%; flex:none; }
+  #panel{ width:280px; flex:0 0 280px; background:var(--panel); padding:12px; display:flex; flex-direction:column; gap:10px; border-left:4px solid #000; overflow-y:auto; overscroll-behavior:contain; }
+  #panelTop{ position:sticky; top:-12px; z-index:3; background:var(--panel); margin:-12px -12px 0; padding:12px 12px 4px; display:flex; flex-direction:column; gap:8px; }   /* money, Start Wave and speed always in view */
+  #panel > *{ flex:none; }
   h1{ font-size:15px; margin:0; letter-spacing:1px; line-height:1.25; text-shadow:2px 2px 0 #000; color:var(--accent); }
   .sub{ font-size:11px; color:var(--muted); margin-top:-6px; }
   .stats{ display:flex; justify-content:space-between; background:var(--panel2); border:2px solid #000; padding:8px; font-weight:bold; font-size:14px; }
@@ -25,7 +26,8 @@
   .shopBtn .t b{ display:block; font-size:12px; }
   .shopBtn .t .c{ color:var(--accent); }
   .shopBtn .t .k{ color:var(--muted); }
-  #info{ background:var(--panel2); border:2px solid #000; padding:8px; font-size:12px; min-height:120px; line-height:1.4; }
+  #info{ background:var(--panel2); border:2px solid #000; padding:8px; font-size:12px; min-height:60px; line-height:1.4; }
+  #info details{ margin-top:6px; } #info summary{ cursor:pointer; color:var(--muted); }
   #info h3{ margin:0 0 4px; font-size:14px; color:var(--gold); }
   #info .row{ display:flex; justify-content:space-between; }
   #info .actions{ display:flex; gap:6px; margin-top:8px; }
@@ -41,13 +43,13 @@
   #overlay p{ margin:0 0 16px; color:#ddd; }
   #overlay button{ font-size:18px; padding:12px 26px; }
   kbd{ background:#111; border:1px solid #555; padding:0 4px; border-radius:3px; font-size:11px; }
-  .shop{ max-height:330px; overflow-y:auto; overflow-x:hidden; padding-right:2px; }
+
   .shopBtn{ min-width:0; }
   .shopBtn .t{ overflow:hidden; }
   .shopBtn.extra{ background:#2f3a4a; }
   #overlay p{ white-space:pre-line; }
   /* start screen */
-  #startScreen{ position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; background:rgba(8,8,8,.92); overflow:auto; z-index:20; }
+  #startScreen{ position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; background:rgba(8,8,8,.92); overflow:auto; z-index:20; }
   #startInner{ display:flex; flex-direction:column; align-items:center; gap:14px; }   /* zoomed by fitStart() to fit the stage */
   #startScreen h2{ margin:0; font-size:40px; color:var(--accent); text-shadow:4px 4px 0 #000; letter-spacing:3px; }
   #startScreen h3{ margin:8px 0 6px; font-size:16px; color:var(--gold); }
@@ -91,24 +93,14 @@
   .startBox.locked #mapGrid, .startBox.locked #diffTable{ pointer-events:none; opacity:.75; }
   canvas, button, .shopBtn{ touch-action:manipulation; }   /* no double-tap zoom on controls */
   .touchOnly{ display:none; }
-  /* ---------- phones & small tablets: map on top, panel below, everything full width ---------- */
-  @media (max-width: 900px){
-    body{ display:block; }
-    #wrap{ flex-direction:column; margin:0; border:0; box-shadow:none; }
-    #stage > canvas{ width:100vw; max-width:100vw; }
-    #stage.portrait > canvas{ width:100vw; height:auto; max-width:100vw; }   /* portrait map fills the phone screen */
-    #panel{ width:100%; border-left:0; border-top:4px solid #000; padding:10px; gap:8px; }
-    h1{ font-size:16px; }
-    .stats{ font-size:15px; }
-    .shop{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); max-height:none; overflow:visible; }
+  /* ---------- touch-sized controls on small screens (phones and tablets, either way up) ---------- */
+  @media (max-width: 900px), (max-height: 500px){
+    button.big{ padding:14px; font-size:16px; }
+    button.small{ padding:12px 6px; font-size:13px; }
     .shopBtn{ min-height:52px; }
     .shopBtn canvas{ width:40px; height:40px; }
-    button.big{ padding:16px; font-size:17px; }
-    button.small{ padding:14px 6px; font-size:13px; }
     #info{ font-size:13px; }
-    #log{ font-size:12px; }
     .touchOnly{ display:inline; }
-    #startScreen, #overlay{ position:fixed; z-index:20; }   /* above the shop's icon canvases */
     #startScreen{ justify-content:flex-start; padding:12px; gap:10px; }
     #startScreen h2{ font-size:26px; }
     #startInner{ width:100%; }
@@ -124,10 +116,30 @@
     #playBtn{ font-size:20px; padding:16px; margin-top:12px; }
     #overlay h2{ font-size:30px; }
   }
-  @media (max-width: 900px) and (orientation: landscape){
-    #startScreen h2{ font-size:20px; }
+  /* ---------- phones held sideways: edge to edge, slimmer panel beside the map ---------- */
+  @media (max-height: 500px){
+    #wrap{ margin:0; border:0; box-shadow:none; height:100vh; height:100dvh; }
+    #panel{ width:250px; flex-basis:250px; padding:8px; gap:8px; }
+    #panelTop{ top:-8px; margin:-8px -8px 0; padding:8px 8px 4px; }
+    .sub, #log{ display:none; }
+    h1{ font-size:13px; }
+    .shop{ grid-template-columns:1fr; }
+    button.big{ padding:10px; }
     .startCols{ flex-direction:row; flex-wrap:wrap; }
     .startBox{ width:calc(50% - 6px); }
+    #startScreen h2{ font-size:20px; }
+  }
+  /* ---------- phones & tablets held upright: map pinned on top, panel scrolls underneath ---------- */
+  @media (max-width: 900px) and (orientation: portrait){
+    #wrap{ flex-direction:column; height:auto; margin:0; border:0; box-shadow:none; }
+    #stage{ position:sticky; top:0; z-index:5; flex:none; }
+    #panel{ width:100%; flex:none; overflow:visible; border-left:0; border-top:4px solid #000; padding:10px; gap:8px; }
+    #panelTop{ position:sticky; top:var(--stageH, 0px); margin:-10px -10px 0; padding:8px 10px; border-bottom:2px solid #000; }
+    h1{ font-size:16px; }
+    .stats{ font-size:15px; }
+    .shop{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }
+    #log{ font-size:12px; }
+    #overlay{ position:fixed; }
   }
 </style>
 <div id="wrap">
@@ -163,16 +175,18 @@
   <div id="panel">
     <h1>⛏ LOSE DEFENSE</h1>
     <div class="sub">15 maps · 5 difficulties · campaign, endless & co-op</div>
-    <div class="stats"><span class="money" id="money"></span><span class="lives" id="lives"></span><span class="wave" id="waveLbl"></span></div>
-    <div id="coopInfo"></div>
-    <div class="shop" id="shop"></div>
-    <div id="info"></div>
-    <button class="big" id="startBtn">▶ Start Wave 1</button>
-    <div class="ctrls">
-      <button class="small" id="speedBtn">Speed ×1</button>
-      <button class="small" id="soundBtn">🔊 Sound</button>
-      <button class="small" id="restartBtn">Restart</button>
+    <div id="panelTop">
+      <div class="stats"><span class="money" id="money"></span><span class="lives" id="lives"></span><span class="wave" id="waveLbl"></span></div>
+      <div id="coopInfo"></div>
+      <button class="big" id="startBtn">▶ Start Wave 1</button>
+      <div class="ctrls">
+        <button class="small" id="speedBtn">Speed ×1</button>
+        <button class="small" id="soundBtn">🔊 Sound</button>
+        <button class="small" id="restartBtn">Restart</button>
+      </div>
     </div>
+    <div id="info"></div>
+    <div class="shop" id="shop"></div>
     <div id="log">Pick a tower, click a grass tile to build. <kbd>1</kbd>-<kbd>4</kbd> select · <kbd>Esc</kbd> cancel · <kbd>Space</kbd> start wave · <kbd>F</kbd> speed · <kbd>M</kbd> mute<span class="touchOnly"> · Touch: tap a tile to preview, tap again to build</span></div>
   </div>
 </div>
@@ -907,7 +921,7 @@ function buildMap(idx){
   MAP_INDEX = idx; const map = MAPS[idx]; WAYPOINTS = map.path;
   COLS = map.cols || DEF_COLS; ROWS = map.rows || DEF_ROWS; W = COLS * TILE; H = ROWS * TILE;
   canvas.width = W; canvas.height = H; ground.width = W; ground.height = H; ctx.imageSmoothingEnabled = false;
-  document.getElementById('stage').classList.toggle('portrait', ROWS > COLS);
+  document.getElementById('stage').classList.toggle('portrait', ROWS > COLS); fitCanvas();
   PTS = WAYPOINTS.map(([c, r]) => ({ x:(c+0.5)*TILE, y:(r+0.5)*TILE }));
   SEG = []; PATH_LEN = 0;
   for (let i = 0; i < PTS.length-1; i++) {
@@ -918,6 +932,20 @@ function buildMap(idx){
   SPAWN_TILE = WAYPOINTS[0]; EXIT_TILE = WAYPOINTS[WAYPOINTS.length-1];
   paintGround();
 }
+// Scale the map as big as it can be while keeping every tile square. Upright phones/tablets pin the map on
+// top, so it gets at most half the screen height (68% for the tall portrait maps) and the panel scrolls under it.
+const STACKED = '(max-width: 900px) and (orientation: portrait)';
+function fitCanvas(){
+  const st = document.getElementById('stage'); let aw, ah;
+  if (matchMedia(STACKED).matches) { aw = innerWidth; ah = innerHeight * (ROWS > COLS ? 0.68 : 0.5); }
+  else { aw = st.clientWidth; ah = st.clientHeight; }
+  if (!aw || !ah) return;
+  const k = Math.min(aw / W, ah / H), w = Math.floor(W * k), h = Math.floor(H * k);
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  document.documentElement.style.setProperty('--stageH', h + 'px');   // the panel's sticky header sits just under the map
+}
+addEventListener('resize', () => fitCanvas());
+addEventListener('orientationchange', () => setTimeout(fitCanvas, 200));
 function pathTiles(wps, cols, rows){
   const set = new Set();
   for (let i = 0; i < wps.length-1; i++) {
@@ -1509,8 +1537,8 @@ function renderInfo(force){
             : '<div class="actions" style="color:var(--muted)">Only P' + ((t.owner || 0) + 1) + ' can upgrade or sell this tower.</div>');
   } else if (G.shopSel) { const d = TOWER_DEFS[G.shopSel]; sig = 'S' + G.shopSel;
     html = '<h3>' + d.name + ' – 💎' + d.cost[0] + '</h3>' + d.desc + '<br><br>Click a grass tile to build. Right-click / Esc to cancel.<br>Upgrades: 💎' + d.cost[1] + ' → 💎' + d.cost[2];
-  } else { sig = 'none'; html = '<h3>How to play</h3>Mobs walk the dirt path from the portal to the village. Each leak costs ♥. Lose all ♥ and it\'s over.<br><br>' +
-    Object.values(ENEMY_DEFS).map(d => '<b>' + d.name + '</b> ' + d.hp + ' HP' + (d.trick ? ' – ' + d.trick : '')).join('<br>'); }
+  } else { sig = 'none'; html = '<h3>How to play</h3>Pick a tower below, then tap a grass tile to build. Mobs walk the dirt path to the village; each leak costs ♥.' +
+    '<details><summary>Mobs (' + Object.keys(ENEMY_DEFS).length + ')</summary>' + Object.values(ENEMY_DEFS).map(d => '<b>' + d.name + '</b> ' + d.hp + ' HP' + (d.trick ? ' – ' + d.trick : '')).join('<br>') + '</details>'; }
   if (!force && sig === infoSig) return; infoSig = sig; $('info').innerHTML = html;
   if (t && $('upBtn')) { $('upBtn').onclick = () => act({ a:'up', id:t.id }); $('sellBtn').onclick = () => act({ a:'sell', id:t.id }); }
 }
@@ -1556,8 +1584,8 @@ refreshSoundBtn();
 // scale the start menu so the whole thing fits the stage, whatever the window size
 function fitStart(){
   const inner = $('startInner'); inner.style.zoom = 1;
-  if (window.matchMedia('(max-width: 900px)').matches) return;   // phones: full-screen single column that scrolls, no zoom
-  const st = $('stage').getBoundingClientRect(), ss = $('startScreen');
+  if (window.matchMedia('(max-width: 900px), (max-height: 500px)').matches) return;   // phones/tablets: a column that scrolls, no zoom
+  const st = { width:innerWidth, height:innerHeight }, ss = $('startScreen');
   const w = inner.scrollWidth + 40, h = inner.scrollHeight + 40;
   let z = Math.min(1, st.width / w, st.height / h); inner.style.zoom = z;
   for (let i = 0; i < 4 && (ss.scrollWidth > ss.clientWidth || ss.scrollHeight > ss.clientHeight); i++) { z *= 0.96; inner.style.zoom = z; }   // nudge until it really fits

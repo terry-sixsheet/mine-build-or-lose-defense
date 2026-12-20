@@ -46,7 +46,8 @@ then open http://localhost:8765/
 ## How to play
 
 - Pick a tower in the right panel (or press its key), click a grass tile to build. Right-click / `Esc` cancels.
-- **On a phone or tablet** the map sits on top and the panel below. Tap a tile once to preview the tower and its
+- **On a phone or tablet held upright** the map stays pinned on top while the panel scrolls underneath; held sideways,
+  the map sits on the left with the panel beside it. Start Wave and Speed always stay in view. Tap a tile once to preview the tower and its
   range, tap the same tile again to build. The start menu becomes a scrolling single column.
 - Click a built tower to **Upgrade** (max level 3) or **Sell** (70% refund).
 - `Space` or **Start Wave** sends the next wave. `F` cycles game speed ×1 / ×2 / ×3. `M` or the **Sound** button mutes.
