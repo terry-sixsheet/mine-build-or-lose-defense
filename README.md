@@ -15,6 +15,10 @@ then open http://localhost:8765/
 
 ## Start screen
 
+**🎬 Meet the mobs & towers** opens an animated intro: one short card per mob (9) and per tower (20), each showing
+what it does in a little scene, with its stats underneath. It plays by itself the first time someone opens the game;
+after that it's a button under the title. Use Prev / Next (or ← →), Pause (or Space, or tap the picture), and Skip (or Esc).
+
 1. **Map** – pick one of 15 layouts (thumbnails show the road). Village Loop is the hand-drawn original.
    The last four (📱 Tall Serpent, Three Pillars, Spiral Drop, Stairwell) are **portrait maps** on a 13×22 grid:
    tall and narrow so they fill a phone held upright, with tiles about twice as big as the wide maps.
