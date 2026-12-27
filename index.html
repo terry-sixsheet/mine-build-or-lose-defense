@@ -8,7 +8,7 @@
   :root{ --bg:#141414; --panel:#2a2a2a; --panel2:#1f1f1f; --line:#000; --text:#f0f0f0; --muted:#9a9a9a; --accent:#55c35a; --gold:#f2c94c; --red:#e04b4b; }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="%23141414"/><rect width="4" height="4" fill="%23181818"/><rect x="4" y="4" width="4" height="4" fill="%23181818"/></svg>');
-        color:var(--text); font-family:"Courier New", Courier, monospace; min-height:100vh; }
+        color:var(--text); font-family:"Courier New", Courier, monospace; }
   /* Layout: the map fills whatever space is left and fitCanvas() scales it to fit; the panel scrolls on its own */
   #wrap{ display:flex; height:calc(100vh - 24px); height:calc(100dvh - 24px); margin:12px; border:4px solid #000; box-shadow:0 0 0 3px #555, 0 12px 30px rgba(0,0,0,.6); }
   #stage{ position:relative; flex:1 1 auto; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; background:#000; overflow:hidden; }
@@ -19,7 +19,7 @@
   #panel > *{ flex:none; }
   h1{ font-size:15px; margin:0; letter-spacing:1px; line-height:1.25; text-shadow:2px 2px 0 #000; color:var(--accent); }
   .sub{ font-size:11px; color:var(--muted); margin-top:-6px; }
-  .stats{ display:flex; justify-content:space-between; background:var(--panel2); border:2px solid #000; padding:8px; font-weight:bold; font-size:14px; }
+  .stats{ display:flex; flex-wrap:wrap; gap:2px 8px; justify-content:space-between; background:var(--panel2); border:2px solid #000; padding:8px; font-weight:bold; font-size:14px; }
   .stats .money{ color:var(--accent);} .stats .lives{ color:var(--red);} .stats .wave{ color:var(--gold);}
   .shop{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .shopBtn{ background:#3a3a3a; border:2px solid #000; box-shadow:inset -2px -2px 0 #222, inset 2px 2px 0 #555; color:var(--text); padding:6px; cursor:pointer; text-align:left; font-family:inherit; display:flex; gap:6px; align-items:center; }
@@ -34,7 +34,7 @@
   #info{ background:var(--panel2); border:2px solid #000; padding:8px; font-size:12px; min-height:60px; line-height:1.4; }
   #info details{ margin-top:6px; } #info summary{ cursor:pointer; color:var(--muted); }
   #info h3{ margin:0 0 4px; font-size:14px; color:var(--gold); }
-  #info .row{ display:flex; justify-content:space-between; }
+  #info .row{ display:flex; justify-content:space-between; gap:8px; } #info .row b{ text-align:right; }
   #info .actions{ display:flex; gap:6px; margin-top:8px; }
   button.big{ width:100%; background:var(--accent); color:#062; border:2px solid #000; box-shadow:inset -2px -2px 0 #2a7, inset 2px 2px 0 #9f9; padding:10px; font-family:inherit; font-weight:bold; font-size:14px; cursor:pointer; }
   button.big:disabled{ background:#555; color:#888; cursor:not-allowed; }
@@ -248,7 +248,8 @@ let COLS = DEF_COLS, ROWS = DEF_ROWS, W = COLS * TILE, H = ROWS * TILE;
 const MAX_WAVE = 10;              // campaign length (starting money/lives come from the difficulty chart)
 const SELL_RATIO = 0.7;           // refund on sell
 const WAVE_BONUS = w => 25 + w * 5;
-const LEVEL_ACCENT = ['#b9b9b9', '#b04cf0', '#ffd23c'];   // Lv1 iron-grey, Lv2 purple, Lv3 gold (tints the built-in art)
+const MAX_LEVEL = 5;
+const LEVEL_ACCENT = ['#b9b9b9', '#b04cf0', '#ffd23c', '#4deeea', '#ff5a5a'];   // Lv1 iron, Lv2 purple, Lv3 gold, Lv4 diamond, Lv5 ruby (tints the built-in art)
 const ORBIT_SPEED = 1.3;          // radians/sec, how fast soldiers circle the General when idle
 const EXTRA_TOWERS_IN_CAMPAIGN = false;   // the 16 bonus towers are Endless-only unless you flip this
 // Co-op (Endless only): up to MAX_PLAYERS join with a 6-digit code. Each player has their own emeralds;
@@ -270,6 +271,7 @@ const DIFFICULTIES = {
 };
 
 // Endless mode: waves 1-10 are the campaign waves, then these generate forever and keep scaling.
+const BOSS_EVERY_WAVE_FROM = 20;
 function genWave(n){
   const k = n - 10;
   return [
@@ -282,6 +284,7 @@ function genWave(n){
     { t:'warden', n:1 + Math.floor(k/2), gap:6, delay:4 },
     ...(n % 15 === 0 ? [{ t:'baby', n:n/15, gap:12, delay:20 }] : []),   // boss every 15th wave: 15, 30, 45 ... (one more each time)
     ...(n % 20 === 0 ? [{ t:'jockey', n:n/20, gap:15, delay:25 }] : []), // Chicken Jockey every 20th wave: 20, 40, 60 ... (one more each time)
+    ...(n >= BOSS_EVERY_WAVE_FROM && n % 15 && n % 20 ? [{ t:n % 2 ? 'baby' : 'jockey', n:1, gap:15, delay:20 }] : []),   // every other wave from 20 on: odd = Baby Zombie, even = Chicken Jockey
   ];
 }
 const ENDLESS_HP = n => n <= 10 ? 1 : 1 + (n-10) * 0.12;      // enemy HP multiplier per endless wave
@@ -342,75 +345,75 @@ const ENEMY_DEFS = {
     trick:'BOSS. A Baby Zombie riding a chicken. Kill the 10,000 HP chicken and the Baby Zombie jumps off and keeps running. Leaks cost 20 hearts', boss:true, drops:'baby' },
 };
 
-// Arrays are indexed by level-1 (level 1, 2, 3). cost[0] = build cost, cost[1]/cost[2] = upgrade costs.
+// Arrays are indexed by level-1 (levels 1 to MAX_LEVEL). cost[0] = build cost, cost[1..4] = upgrade costs.
 const TOWER_DEFS = {
   rod: { name:'Fishing Rod', key:'1', sprite:'tower_rod',
-    desc:'Summons TNT that runs BACKWARD along the track. Lv1-2: passes through 2 enemies, explodes on the next. Lv3: explodes on its FIRST hit, keeps going, hits 10 more, then explodes for good.',
-    cost:[60,50,80], cooldown:[4.0,3.2,2.4], tntSpeed:[140,170,210], tntDmg:[4,8,14], boomDmg:[12,24,48], boomRadius:[1.2,1.5,2.0],
-    tntPasses:[2,2,10],                  // enemies the TNT passes through (damaging them); the next contact is the final explosion
-    tntFirstHitBoom:[false,false,true] },// Lv3: first contact is an explosion the TNT survives
+    desc:'Summons TNT that runs BACKWARD along the track. Lv1-2: passes through 2 enemies, explodes on the next. Lv3+: explodes on its FIRST hit, keeps going, hits 10 / 14 / 18 more, then explodes for good.',
+    cost:[60,50,80,120,170], cooldown:[4.0,3.2,2.4,2.0,1.7], tntSpeed:[140,170,210,250,290], tntDmg:[4,8,14,22,32], boomDmg:[12,24,48,75,110], boomRadius:[1.2,1.5,2.0,2.3,2.6],
+    tntPasses:[2,2,10,14,18],                  // enemies the TNT passes through (damaging them); the next contact is the final explosion
+    tntFirstHitBoom:[false,false,true,true,true] },// Lv3: first contact is an explosion the TNT survives
   sword: { name:'Sword', key:'2', sprite:'tower_sword',
     desc:'Melee. Short range, but every swing hits EVERY enemy in range.',
-    cost:[50,40,70], range:[1.4,1.6,1.9], cooldown:[0.7,0.6,0.45], dmg:[3,5,9] },
+    cost:[50,40,70,110,160], range:[1.4,1.6,1.9,2.2,2.5], cooldown:[0.7,0.6,0.45,0.38,0.32], dmg:[3,5,9,14,21] },
   crossbow: { name:'Crossbow', key:'3', sprite:'tower_crossbow',
     desc:'Long range. Fires a single arrow at the enemy furthest along the track.',
-    cost:[80,60,100], range:[4.0,5.0,6.5], cooldown:[1.0,0.85,0.7], dmg:[6,11,20] },
+    cost:[80,60,100,150,220], range:[4.0,5.0,6.5,7.5,8.5], cooldown:[1.0,0.85,0.7,0.6,0.5], dmg:[6,11,20,32,48] },
   general: { name:'Player General', key:'4', sprite:'tower_general',
     desc:'A crowned player who summons soldiers. They orbit the General and charge any enemy that comes near. Fallen soldiers respawn.',
-    cost:[120,110,160], range:[3.0,3.5,4.0], soldiers:[1,5,9], orbitRadius:[30,36,44], soldierHp:[20,28,36], soldierDmg:[2,3,4], respawn:[6,5,4] },
+    cost:[120,110,160,230,320], range:[3.0,3.5,4.0,4.5,5.0], soldiers:[1,5,9,13,17], orbitRadius:[30,36,44,52,60], soldierHp:[20,28,36,46,58], soldierDmg:[2,3,4,6,8], respawn:[6,5,4,3.5,3] },
 
   // ---- 16 bonus towers (Endless mode) ----
   snow: { name:'Snow Golem', key:'5', sprite:'tower_snow', extra:true,
     desc:'Throws snowballs that SLOW enemies to half speed for a moment.',
-    cost:[70,60,90], range:[3,3.5,4], cooldown:[1.2,1.0,0.8], dmg:[1,2,4], slowDur:[1.5,2,2.5] },
+    cost:[70,60,90,130,180], range:[3,3.5,4,4.5,5], cooldown:[1.2,1.0,0.8,0.65,0.5], dmg:[1,2,4,7,11], slowDur:[1.5,2,2.5,3,3.5] },
   lava: { name:'Lava Bucket', key:'6', sprite:'tower_lava', extra:true,
     desc:'Pours lava beside the track. Every enemy in range BURNS continuously. No cooldown.',
-    cost:[90,70,110], range:[1.3,1.5,1.8], dps:[6,12,22] },
+    cost:[90,70,110,160,230], range:[1.3,1.5,1.8,2.1,2.4], dps:[6,12,22,35,52] },
   bees: { name:'Bee Hive', key:'7', sprite:'tower_bees', extra:true,
     desc:'Releases bees that chase enemies and POISON them (damage over time).',
-    cost:[85,70,100], range:[3,3.5,4], cooldown:[1.5,1.2,0.9], poisonDps:[3,5,8], poisonDur:[4,4,5] },
+    cost:[85,70,100,145,210], range:[3,3.5,4,4.5,5], cooldown:[1.5,1.2,0.9,0.7,0.55], poisonDps:[3,5,8,12,18], poisonDur:[4,4,5,5,6] },
   lightning: { name:'Lightning Rod', key:'8', sprite:'tower_lightning', extra:true,
     desc:'CHAIN lightning: strikes a target, then jumps to nearby enemies.',
-    cost:[130,100,150], range:[3.5,4,4.5], cooldown:[1.6,1.3,1.0], dmg:[10,16,26], chains:[3,5,8] },
+    cost:[130,100,150,220,310], range:[3.5,4,4.5,5,5.5], cooldown:[1.6,1.3,1.0,0.85,0.7], dmg:[10,16,26,40,60], chains:[3,5,8,10,12] },
   cannon: { name:'TNT Cannon', key:'9', sprite:'tower_cannon', extra:true,
     desc:'Lobs a bomb that EXPLODES on impact, hurting everything nearby.',
-    cost:[150,120,180], range:[4,4.5,5], cooldown:[2.5,2.2,1.8], dmg:[18,32,55], splash:[1.2,1.5,1.8] },
+    cost:[150,120,180,260,370], range:[4,4.5,5,5.5,6], cooldown:[2.5,2.2,1.8,1.5,1.2], dmg:[18,32,55,85,130], splash:[1.2,1.5,1.8,2.1,2.4] },
   beacon: { name:'Beacon', key:'0', sprite:'tower_beacon', extra:true,
     desc:'Does not attack. BUFFS the damage of every tower in range. Buffs do not stack.',
-    cost:[160,140,200], range:[2.5,3,3.5], buff:[0.25,0.45,0.7] },
+    cost:[160,140,200,280,390], range:[2.5,3,3.5,4,4.5], buff:[0.25,0.45,0.7,1.0,1.35] },
   mine: { name:'Emerald Mine', key:'Q', sprite:'tower_mine', extra:true,
     desc:'Does not attack. Digs up emeralds every 5 seconds.',
-    cost:[120,120,160], income:[3,6,10], every:[5,5,5] },
+    cost:[120,120,160,220,300], income:[3,6,10,15,21], every:[5,5,5,5,5] },
   jukebox: { name:'Jukebox', key:'W', sprite:'tower_jukebox', extra:true,
     desc:'Drops a beat that STUNS every enemy in range for a moment.',
-    cost:[140,110,160], range:[2,2.5,3], cooldown:[5,4.5,4], stunDur:[1,1.5,2] },
+    cost:[140,110,160,230,320], range:[2,2.5,3,3.5,4], cooldown:[5,4.5,4,3.5,3.2], stunDur:[1,1.5,2,2.5,2.8] },
   wither: { name:'Wither Skull', key:'E', sprite:'tower_wither', extra:true,
     desc:'Fires a skull that PIERCES through every enemy in a straight line.',
-    cost:[140,110,170], range:[4.5,5,6], cooldown:[1.8,1.5,1.2], dmg:[12,22,38] },
+    cost:[140,110,170,240,340], range:[4.5,5,6,7,8], cooldown:[1.8,1.5,1.2,1.0,0.8], dmg:[12,22,38,60,90] },
   enderman: { name:'Enderman', key:'R', sprite:'tower_enderman', extra:true,
     desc:'TELEPORTS the enemy furthest along the track backwards.',
-    cost:[170,130,200], range:[3,3.5,4], cooldown:[4,3.5,3], tiles:[4,6,8] },
+    cost:[170,130,200,290,400], range:[3,3.5,4,4.5,5], cooldown:[4,3.5,3,2.5,2], tiles:[4,6,8,10,12] },
   sniper: { name:'Sniper', key:'T', sprite:'tower_sniper', extra:true,
     desc:'Shoots the toughest mob ANYWHERE on the map for 1000 damage. Range 100,000,000 tiles, 5.5 s reload.',
-    cost:[350,300,450], range:[100000000,100000000,100000000], cooldown:[5.5,5.5,5.5], dmg:[1000,1750,3000] },
-  // ---- the chain of command: each rank is surrounded by maxed-out units of the rank below ----
-  // units = how many sit around the tower at Lv1/2/3. rank 4 → Player Generals (9 soldiers each);
+    cost:[350,300,450,650,900], range:[100000000,100000000,100000000,100000000,100000000], cooldown:[5.5,5.5,5.5,5.5,5.5], dmg:[1000,1750,3000,5000,8000] },
+  // ---- the chain of command: each rank is surrounded by Lv3 units of the rank below ----
+  // units = how many sit around the tower at Lv1 to Lv5. rank 4 → Player Generals (9 soldiers each);
   // rank 3 → 4th in Command towers (Lv3); rank 2 → 3rd in Command (Lv3); rank 1 → 2nd in Command (Lv3).
   cmd4: { name:'4th in Command', key:'Y', sprite:'tower_cmd4', extra:true, rank:4,
-    desc:'Commands Player Generals around it: 1 / 5 / 9. Every General has 9 soldiers.',
-    cost:[400,600,900], units:[1,5,9], range:[3.5,4,4.5], orbitRadius:[30,40,50], soldierHp:[36,36,36], soldierDmg:[4,4,4], respawn:[4,4,4] },
+    desc:'Commands Player Generals around it: 1 / 5 / 9 / 13 / 17. Every General has 9 soldiers.',
+    cost:[400,600,900,1300,1800], units:[1,5,9,13,17], range:[3.5,4,4.5,5,5.5], orbitRadius:[30,40,50,60,70], soldierHp:[36,36,36,36,36], soldierDmg:[4,4,4,4,4], respawn:[4,4,4,4,4] },
   cmd3: { name:'3rd in Command', key:'U', sprite:'tower_cmd3', extra:true, rank:3,
-    desc:'Like the 4th in Command, but surrounded by 1 / 5 / 9 maxed 4th in Command towers.',
-    cost:[2500,3500,5000], units:[1,5,9], range:[3.5,4,4.5], orbitRadius:[30,40,50], soldierHp:[36,36,36], soldierDmg:[4,4,4], respawn:[4,4,4] },
+    desc:'Like the 4th in Command, but surrounded by 1 / 5 / 9 / 13 / 17 Lv3 4th in Command towers.',
+    cost:[2500,3500,5000,7000,9500], units:[1,5,9,13,17], range:[3.5,4,4.5,5,5.5], orbitRadius:[30,40,50,60,70], soldierHp:[36,36,36,36,36], soldierDmg:[4,4,4,4,4], respawn:[4,4,4,4,4] },
   cmd2: { name:'2nd in Command', key:'I', sprite:'tower_cmd2', extra:true, rank:2,
-    desc:'Like the 3rd in Command, but surrounded by 1 / 5 / 9 maxed 3rd in Command towers.',
-    cost:[12000,18000,25000], units:[1,5,9], range:[3.5,4,4.5], orbitRadius:[30,40,50], soldierHp:[36,36,36], soldierDmg:[4,4,4], respawn:[4,4,4] },
+    desc:'Like the 3rd in Command, but surrounded by 1 / 5 / 9 / 13 / 17 Lv3 3rd in Command towers.',
+    cost:[12000,18000,25000,33000,42000], units:[1,5,9,13,17], range:[3.5,4,4.5,5,5.5], orbitRadius:[30,40,50,60,70], soldierHp:[36,36,36,36,36], soldierDmg:[4,4,4,4,4], respawn:[4,4,4,4,4] },
   cmd1: { name:'1st in Command', key:'O', sprite:'tower_cmd1', extra:true, rank:1,
-    desc:'The top of the chain: surrounded by 1 / 5 / 9 maxed 2nd in Command towers. Up to 59,049 soldiers.',
-    cost:[60000,90000,120000], units:[1,5,9], range:[3.5,4,4.5], orbitRadius:[30,40,50], soldierHp:[36,36,36], soldierDmg:[4,4,4], respawn:[4,4,4] },
+    desc:'The top of the chain: surrounded by 1 / 5 / 9 / 13 / 17 Lv3 2nd in Command towers. Up to 111,537 soldiers.',
+    cost:[70000,80000,90000,100000,110000], units:[1,5,9,13,17], range:[3.5,4,4.5,5,5.5], orbitRadius:[30,40,50,60,70], soldierHp:[36,36,36,36,36], soldierDmg:[4,4,4,4,4], respawn:[4,4,4,4,4] },
   god: { name:'God', key:'P', sprite:'tower_god', extra:true,
-    desc:'Does not attack. Cuts the RELOAD of every tower in range by 3 / 5 / 6 seconds (never below 0.2 s). Does not stack.',
-    cost:[500,500,800], range:[3,3.5,4], haste:[3,5,6] },
+    desc:'Does not attack. Cuts the RELOAD of every tower in range by 3 / 5 / 6 / 7 / 8 seconds (never below 0.2 s). Does not stack.',
+    cost:[59999,20000,25000,30000,35000], range:[3,3.5,4,4.5,5], haste:[3,5,6,7,8] },
 };
 const ORDINAL = { 1:'1st', 2:'2nd', 3:'3rd', 4:'4th' };
 const isArmy = t => !!(t.def.soldiers || t.def.rank);
@@ -940,10 +943,10 @@ function keyOut(img){
 function initSprites(){
   for (const n in PIX) SPR[n] = buildPixel(PIX[n]);
   // built-in per-level tower variants: tower_sword_1/_2/_3 with the level accent colour
-  for (const k in TOWER_DEFS) for (const lv of [1,2,3]) SPR[TOWER_DEFS[k].sprite + '_' + lv] = buildPixel(PIX[TOWER_DEFS[k].sprite], LEVEL_ACCENT[lv-1]);
+  for (const k in TOWER_DEFS) for (let lv = 1; lv <= MAX_LEVEL; lv++) SPR[TOWER_DEFS[k].sprite + '_' + lv] = buildPixel(PIX[TOWER_DEFS[k].sprite], LEVEL_ACCENT[lv-1]);
   for (const n in PIX) tryLoad(n, refreshShopIcons);
   // optional per-level PNGs from assets/: tower_sword_2.png, tower_sword_3.png ...
-  for (const k in TOWER_DEFS) for (const lv of [2,3]) tryLoad(TOWER_DEFS[k].sprite + '_' + lv);
+  for (const k in TOWER_DEFS) for (let lv = 2; lv <= MAX_LEVEL; lv++) tryLoad(TOWER_DEFS[k].sprite + '_' + lv);
 }
 // Priority: user PNG for this level → user PNG for the base → built-in variant for this level
 function sprName(base, level){
@@ -1141,13 +1144,14 @@ function reset(){
   G = { mode:SEL.mode, diff, started:false, players:[{ pid:0, money:diff.money }], coop:false, lives:diff.lives, wave:0, waveRunning:false, spawnQ:[], waveT:0, time:0,
         enemies:[], towers:[], lures:[], arrows:[], soldiers:[], fx:[],
         shopSel:null, towerSel:null, hover:null, touchTile:null, speed:1, over:null, uid:1 };
-  document.getElementById('overlay').style.display = 'none';
+  document.getElementById('overlay').style.display = 'none'; $('speedBtn').textContent = 'Speed ×1';
   showStart(); renderInfo(true); refreshShop();
 }
 function startGame(net){
   if (NET.role === 'guest' && !net) return;          // guests wait for the host's PLAY
   if (NET.role) SEL.mode = 'endless';                 // co-op is Endless only
   if (NET.role !== 'guest') { store.set('bd_mode', SEL.mode); store.set('bd_diff', SEL.diff); store.set('bd_map', SEL.map); }
+  if (IN.open) closeIntro();                          // a co-op host can press PLAY while a guest is watching the intro
   buildMap(SEL.map); reset(); G.started = true;
   // one wallet per player (pid = player number - 1). Co-op players all start with the difficulty's money.
   const pids = NET.role === 'host' ? [0, ...NET.conns.map(c => c.pid)] : NET.role === 'guest' ? net.pids : [0];
@@ -1222,7 +1226,7 @@ function explode(l, final){
 
 // pid = which player is acting (0 in single player). Only that player's emeralds are spent.
 function placeTower(type, c, r, pid = NET.me){
-  const def = TOWER_DEFS[type], pl = G.players[pid]; if (!def || !pl || (def.extra && !extrasAllowed())) return false;
+  const def = Object.hasOwn(TOWER_DEFS, type) && TOWER_DEFS[type], pl = G.players[pid]; if (!def || !Number.isInteger(c) || !Number.isInteger(r) || !pl || (def.extra && !extrasAllowed())) return false;
   const cost = def.cost[0];
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS || PATH.has(c+','+r) || towerAt(c, r)) return false;
   if (pl.money < cost) { if (pid === NET.me) { log('Not enough emeralds!', true); SFX.play('deny'); } return false; }
@@ -1232,7 +1236,7 @@ function placeTower(type, c, r, pid = NET.me){
   G.towers.push(t); fx({ type:'ring', x:t.x, y:t.y, r0:4, r1:30, color:'#fff' }); SFX.play('place'); return true;
 }
 function upgradeTower(t, pid = NET.me){
-  const pl = G.players[pid]; if (!pl || t.owner !== pid || t.level >= 3) return; const cost = t.def.cost[t.level];
+  const pl = G.players[pid]; if (!pl || t.owner !== pid || t.level >= MAX_LEVEL) return; const cost = t.def.cost[t.level];
   if (pl.money < cost) { if (pid === NET.me) { log('Not enough emeralds!', true); SFX.play('deny'); } return; }
   pl.money -= cost; t.spent += cost; t.level++; fx({ type:'ring', x:t.x, y:t.y, r0:6, r1:36, color:'#f2c94c' }); SFX.play('upgrade'); renderInfo(true);
 }
@@ -1459,8 +1463,8 @@ function render(){
     if (t.buff) { ctx.fillStyle = '#5fe3ff'; ctx.font = 'bold 10px Courier New'; ctx.textAlign = 'center'; ctx.fillText('+' + Math.round(t.buff*100) + '%', t.x + 16, t.y - 16); }
     drawSpr(sprName(t.def.sprite, t.level), t.x, t.y + lift, TILE);
     if (t.def.rank) { ctx.font = 'bold 11px Courier New'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillRect(t.x + 9, t.y - 24, 18, 12); ctx.fillStyle = '#ffd23c'; ctx.fillText(ORDINAL[t.def.rank], t.x + 18, t.y - 15); }
-    if (t.level === 3) { ctx.fillStyle = '#fff7b0'; for (let i = 0; i < 3; i++) { const a = G.time*2 + i*2.1, r = 16 + Math.sin(G.time*3 + i)*4; ctx.fillRect(t.x + Math.cos(a)*r - 1, t.y - 6 + Math.sin(a)*r*0.5 - 1, 3, 3); } }
-    for (let i = 0; i < t.level; i++) { ctx.fillStyle = '#000'; ctx.fillRect(t.x - 10 + i*7, t.y + 17, 6, 6); ctx.fillStyle = LEVEL_ACCENT[t.level-1]; ctx.fillRect(t.x - 9 + i*7, t.y + 18, 4, 4); }
+    if (t.level >= 3) { ctx.fillStyle = '#fff7b0'; for (let i = 0; i < 3; i++) { const a = G.time*2 + i*2.1, r = 16 + Math.sin(G.time*3 + i)*4; ctx.fillRect(t.x + Math.cos(a)*r - 1, t.y - 6 + Math.sin(a)*r*0.5 - 1, 3, 3); } }
+    for (let i = 0; i < t.level; i++) { ctx.fillStyle = '#000'; const px = t.x - t.level*3.5 + i*7; ctx.fillRect(px, t.y + 17, 6, 6); ctx.fillStyle = LEVEL_ACCENT[t.level-1]; ctx.fillRect(px + 1, t.y + 18, 4, 4); }
     if (G.coop) { const o = t.owner || 0, bw = o >= 9 ? 15 : 11;   // owner badge (P10 needs two digits)
       ctx.fillStyle = '#000'; ctx.fillRect(t.col*TILE + 2, t.row*TILE + 2, bw, 11); ctx.fillStyle = PLAYER_COLORS[o]; ctx.fillRect(t.col*TILE + 3, t.row*TILE + 3, bw - 2, 9);
       ctx.fillStyle = '#000'; ctx.font = 'bold 9px Courier New'; ctx.textAlign = 'center'; ctx.fillText(o + 1, t.col*TILE + 2 + bw/2, t.row*TILE + 11); }
@@ -1541,7 +1545,7 @@ function refreshShop(){
   const shop = $('shop'); shop.innerHTML = '';
   for (const k in TOWER_DEFS) { const d = TOWER_DEFS[k]; if (d.extra && !extrasAllowed()) continue;
     const b = document.createElement('button'); b.className = 'shopBtn' + (d.extra ? ' extra' : ''); b.dataset.type = k; b.title = d.desc;
-    b.innerHTML = '<canvas width="16" height="16"></canvas><span class="t"><b>' + d.name + '</b><span class="c">💎 ' + d.cost[0] + '</span> <span class="k">[' + d.key + ']</span></span>';
+    b.innerHTML = '<canvas width="16" height="16"></canvas><span class="t"><b>' + d.name + '</b><span class="c">💎 ' + d.cost[0].toLocaleString('en-US') + '</span> <span class="k">[' + d.key + ']</span></span>';
     b.onclick = () => { G.shopSel = (G.shopSel === k ? null : k); G.towerSel = null; renderInfo(true); SFX.play('click'); }; shop.appendChild(b); }
   refreshShopIcons();
 }
@@ -1551,7 +1555,7 @@ function refreshShopIcons(){
 let infoSig = '';
 function renderInfo(force){
   const t = G.towerSel; let sig, html;
-  if (t) { const up = t.level < 3, cost = up ? t.def.cost[t.level] : 0, mine = (t.owner || 0) === NET.me; sig = 'T' + t.id + ':' + t.level + ':' + (myMoney() >= cost) + ':' + mine + ':' + (t.haste || 0) + ':' + (t.buff || 0) + ':' + (t.owner || 0);
+  if (t) { const up = t.level < MAX_LEVEL, cost = up ? t.def.cost[t.level] : 0, mine = (t.owner || 0) === NET.me; sig = 'T' + t.id + ':' + t.level + ':' + (myMoney() >= cost) + ':' + mine + ':' + (t.haste || 0) + ':' + (t.buff || 0) + ':' + (t.owner || 0);
     const rows = [];
     if (t.def.range) rows.push(['Range', showRange(stat(t,'range')) ? stat(t,'range') + ' tiles' + (isArmy(t) ? ' (leash)' : '') : stat(t,'range').toLocaleString('en-US') + ' (whole map)']);
     if (t.def.dmg) rows.push(['Damage', stat(t,'dmg')]);
@@ -1574,11 +1578,11 @@ function renderInfo(force){
     if (t.type === 'enderman') rows.push(['Teleport back', stat(t,'tiles') + ' tiles']);
     if (t.buff) rows.push(['Beacon buff', '+' + Math.round(t.buff*100) + '%']);
     if (G.coop) rows.unshift(['Owner', '<span style="color:' + PLAYER_COLORS[t.owner || 0] + '">P' + ((t.owner || 0) + 1) + (mine ? ' (you)' : '') + '</span>']);
-    html = '<h3>' + t.def.name + ' – Lv ' + t.level + (t.level === 3 ? ' (MAX)' : '') + '</h3>' + rows.map(r => '<div class="row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') +
-      (mine ? '<div class="actions"><button class="small up" id="upBtn"' + (!up || myMoney() < cost ? ' disabled' : '') + '>' + (up ? '⬆ Upgrade 💎' + cost : 'MAX') + '</button><button class="small sell" id="sellBtn">Sell 💎' + Math.floor(t.spent*SELL_RATIO) + '</button></div>'
+    html = '<h3>' + t.def.name + ' – Lv ' + t.level + (t.level === MAX_LEVEL ? ' (MAX)' : '') + '</h3>' + rows.map(r => '<div class="row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') +
+      (mine ? '<div class="actions"><button class="small up" id="upBtn"' + (!up || myMoney() < cost ? ' disabled' : '') + '>' + (up ? '⬆ Upgrade 💎' + cost.toLocaleString('en-US') : 'MAX') + '</button><button class="small sell" id="sellBtn">Sell 💎' + Math.floor(t.spent*SELL_RATIO) + '</button></div>'
             : '<div class="actions" style="color:var(--muted)">Only P' + ((t.owner || 0) + 1) + ' can upgrade or sell this tower.</div>');
   } else if (G.shopSel) { const d = TOWER_DEFS[G.shopSel]; sig = 'S' + G.shopSel;
-    html = '<h3>' + d.name + ' – 💎' + d.cost[0] + '</h3>' + d.desc + '<br><br>Click a grass tile to build. Right-click / Esc to cancel.<br>Upgrades: 💎' + d.cost[1] + ' → 💎' + d.cost[2];
+    html = '<h3>' + d.name + ' – 💎' + d.cost[0].toLocaleString('en-US') + '</h3>' + d.desc + '<br><br>Click a grass tile to build. Right-click / Esc to cancel.<br>Upgrades: ' + d.cost.slice(1).map(c => '💎' + c.toLocaleString('en-US')).join(' → ');
   } else { sig = 'none'; html = '<h3>How to play</h3>Pick a tower below, then tap a grass tile to build. Mobs walk the dirt path to the village; each leak costs ♥.' +
     '<details><summary>Mobs (' + Object.keys(ENEMY_DEFS).length + ')</summary>' + Object.values(ENEMY_DEFS).map(d => '<b>' + d.name + '</b> ' + d.hp + ' HP' + (d.trick ? ' – ' + d.trick : '')).join('<br>') + '</details>'; }
   if (!force && sig === infoSig) return; infoSig = sig; $('info').innerHTML = html;
@@ -1739,7 +1743,7 @@ function iShot(S, s, dt){
 
 // ---- one scene per card ----
 // init(S) builds the scene (default: the tower plus a row of zombies), tick(S, dt) runs its logic,
-// back/under/over(S) draw extra layers. Towers upgrade to Lv3 just before the middle of their card.
+// back/under/over(S) draw extra layers. Towers upgrade to MAX_LEVEL just before the middle of their card.
 const IM = {
   zombie: { text:'The basic mob. Slow and weak, but they come in big groups.', init(S){ iWave(S, 'zombie', 4, 70, 0, 330); } },
   spider: { text:'Much faster than a zombie. It rushes past slow towers before they get a second shot.',
@@ -1838,7 +1842,7 @@ const ITW = {
   enderman: { tick(S, dt){ const b = S.tw, m = iFurthest(S, b, iR(b));
     if (iReady(b, iv(b, 'cooldown') * 0.6, dt, m)) { iBurst(S, m.x, m.y, '#c77dff', 12, 30); m.d -= iv(b, 'tiles') * IT * 0.6; iPlace(S, m); iBurst(S, m.x, m.y, '#c77dff', 12, 30);
       iText(S, m.x, m.y - 30, 'Teleported back!', '#d9a0ff'); SFX.play('warp'); } } },
-  sniper: { respawnD:120,
+  sniper: { respawnD:400,
     init(S){ iTower(S, 'sniper', 70, PY - 50); iMob(S, 'warden', 260, { hp:3000, max:3000 }); iWave(S, 'zombie', 3, 70, 10, 420); },
     under(S){ const b = S.tw, m = iToughest(S); if (!m) return; ix.save(); ix.strokeStyle = 'rgba(255,60,60,.6)'; ix.lineWidth = 1.5; ix.setLineDash([4, 4]); ix.beginPath(); ix.moveTo(b.x + 10, b.y - 12); ix.lineTo(m.x, m.y); ix.stroke(); ix.restore(); },
     tick(S, dt){ const b = S.tw, m = iToughest(S);
@@ -1863,7 +1867,7 @@ function iHud(lines){ ix.font = 'bold 13px Courier New'; ix.textAlign = 'left'; 
 function iDrawTower(S, b){
   ix.fillStyle = 'rgba(0,0,0,.28)'; ix.beginPath(); ix.ellipse(b.x, b.y + 18, 18, 6, 0, 0, 7); ix.fill();
   ispr(sprName(b.def.sprite, b.lv), b.x, b.y, 44);
-  if (b.lv === 3) { ix.fillStyle = '#fff7b0'; for (let i = 0; i < 3; i++) { const a = S.t * 2 + i * 2.1, r = 16 + Math.sin(S.t * 3 + i) * 4; ix.fillRect(b.x + Math.cos(a) * r - 1, b.y - 6 + Math.sin(a) * r * 0.5 - 1, 3, 3); } }
+  if (b.lv >= 3) { ix.fillStyle = '#fff7b0'; for (let i = 0; i < 3; i++) { const a = S.t * 2 + i * 2.1, r = 16 + Math.sin(S.t * 3 + i) * 4; ix.fillRect(b.x + Math.cos(a) * r - 1, b.y - 6 + Math.sin(a) * r * 0.5 - 1, 3, 3); } }
   if (b.label) iTag(b.x, b.y - 30, b.label, '#ffd23c');
 }
 function iDrawMob(S, m){ if (m.dead) return;
@@ -1924,7 +1928,7 @@ function iDraw(){
 const IC = [...Object.keys(ENEMY_DEFS).map(k => ({ g:'mob', k, dur:k === 'jockey' ? 11 : 6.5 })), ...Object.keys(TOWER_DEFS).map(k => ({ g:'tower', k, dur:7.5 }))];
 function iTick(dt){
   const S = IN.S, c = S.card; S.t += dt;
-  if (S.tw && c.g === 'tower' && S.tw.lv === 1 && S.t >= c.dur * 0.45) { S.tw.lv = 3; S.fx.push({ type:'ring', x:S.tw.x, y:S.tw.y, r:44, col:'#ffd23c', t:0, dur:0.6 }); iText(S, S.tw.x, S.tw.y - 36, 'Upgraded to Lv3!', '#ffd23c', true); SFX.play('upgrade'); if (c.onUp) c.onUp(S); }
+  if (S.tw && c.g === 'tower' && S.tw.lv === 1 && S.t >= c.dur * 0.45) { S.tw.lv = MAX_LEVEL; S.fx.push({ type:'ring', x:S.tw.x, y:S.tw.y, r:44, col:'#ffd23c', t:0, dur:0.6 }); iText(S, S.tw.x, S.tw.y - 36, 'Upgraded to Lv' + MAX_LEVEL + '!', '#ffd23c', true); SFX.play('upgrade'); if (c.onUp) c.onUp(S); }
   for (const m of S.mobs) {
     if (m.dead) { m.re -= dt; if (m.re <= 0 && !m.once) { m.dead = false; m.hp = m.max; m.poison = m.slow = m.stun = 0; m.d = c.respawnD ?? -40 - Math.random() * 40; iPlace(S, m); } continue; }
     m.hit -= dt; m.slow -= dt; m.stun -= dt; m.burn -= dt;
@@ -1953,8 +1957,8 @@ function introLoad(i){
     if (d.boss) chips.push('<b class="boss">BOSS</b>');
     chips.push('❤ ' + iFmt(d.hp) + ' HP', '🏃 ' + sp, '💔 ' + d.lives + (d.lives > 1 ? ' hearts' : ' heart') + ' if it gets through', '💎 ' + d.reward + ' per kill');
     text = d.trick ? d.trick + '.' : spec.text || '';
-  } else { const d = TOWER_DEFS[c.k], span = (a, u) => a[0] === a[2] ? iFmt(a[0]) + u : iFmt(a[0]) + '–' + iFmt(a[2]) + u;
-    chips.push('💎 ' + d.cost[0] + ' to build');
+  } else { const d = TOWER_DEFS[c.k], span = (a, u) => a[0] === a[MAX_LEVEL-1] ? iFmt(a[0]) + u : iFmt(a[0]) + '–' + iFmt(a[MAX_LEVEL-1]) + u;
+    chips.push('💎 ' + d.cost[0].toLocaleString('en-US') + ' to build');
     if (d.dmg) chips.push('⚔ ' + span(d.dmg, ' damage'));
     if (d.range) chips.push('◎ ' + (d.range[0] >= 1000 ? 'whole map' : span(d.range, ' tiles')));
     if (d.cooldown) chips.push('⏱ ' + span(d.cooldown, ' s reload'));
@@ -1990,7 +1994,7 @@ for (const t of document.querySelectorAll('#introTabs button')) t.onclick = () =
 window.addEventListener('keydown', e => {   // while the intro is open it owns the keyboard (capture phase: the game never sees these keys)
   if (!IN.open) return; e.stopImmediatePropagation();
   if (e.key === 'Escape') closeIntro(); else if (e.key === 'ArrowRight') introLoad(IN.i + 1); else if (e.key === 'ArrowLeft') introLoad(IN.i - 1);
-  else if (e.key === ' ' && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) { e.preventDefault(); introPause(); }
+  else if (e.key === ' ') { e.preventDefault(); introPause(); }
 }, true);
 
 // ----------------------------------------------------------------- CO-OP --
@@ -2031,7 +2035,7 @@ function act(m){
     if (m.a === 'place') { const d = TOWER_DEFS[m.type];
       if (m.c < 0 || m.c >= COLS || m.r < 0 || m.r >= ROWS || PATH.has(m.c+','+m.r) || towerAt(m.c, m.r)) return;
       if (myMoney() < d.cost[0]) { log('Not enough emeralds!', true); SFX.play('deny'); return; } }
-    if (m.a === 'up') { const t = G.towers.find(o => o.id === m.id); if (t && t.level < 3 && myMoney() < t.def.cost[t.level]) { log('Not enough emeralds!', true); SFX.play('deny'); return; } }
+    if (m.a === 'up') { const t = G.towers.find(o => o.id === m.id); if (t && t.level < MAX_LEVEL && myMoney() < t.def.cost[t.level]) { log('Not enough emeralds!', true); SFX.play('deny'); return; } }
     if (m.a === 'sell') G.towerSel = null;
     NET.host.send({ t:'a', ...m }); return;
   }
@@ -2128,6 +2132,7 @@ async function joinCoop(){
     coopStatus(err.type === 'peer-unavailable' ? 'No game found with code ' + code + '.' : 'Could not join (' + err.type + ').'); leaveCoop(true); });
 }
 function guestRecv(d){
+  if (d.pids) d.pids = d.pids.map(Number); if (d.pid) d.pid = Number(d.pid);
   if (d.t === 'part') {   // reassemble a message the host had to split
     if (!NET.parts || NET.parts.id !== d.id) NET.parts = { id:d.id, got:[] };
     NET.parts.got[d.i] = d.s;
@@ -2216,7 +2221,7 @@ let last = performance.now();
 function step(now){
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (NET.role === 'guest') { guestTick(dt); return; }
-  if (!G.over && G.started) for (let i = 0; i < G.speed; i++) update(dt);
+  if (!G.over && G.started) for (let i = 0; i < G.speed && !G.over; i++) update(dt);
   if (NET.role === 'host') hostSend(dt);
 }
 function frame(now){ if (!NET.clock) step(now); render(); requestAnimationFrame(frame); }

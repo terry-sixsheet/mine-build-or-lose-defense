@@ -44,14 +44,14 @@ so you can add them one at a time.
 | `tower_cmd1.png` | 1st in Command (General in a black coat) |
 | `tower_god.png` | God (white robe, golden halo) |
 
-All shown at 48 px; same `_2` / `_3` per-level naming applies.
+All shown at 48 px; same `_2` to `_5` per-level naming applies.
 
 ## Optional per-level tower art
 
 `tower_rod_2.png`, `tower_rod_3.png`, `tower_sword_2.png`, `tower_sword_3.png`,
 `tower_crossbow_2.png`, `tower_crossbow_3.png`, `tower_general_2.png`, `tower_general_3.png`.
 If a level file is missing the level-1 PNG is used for every level (coloured pips under the tower still show the level).
-If no PNG exists at all, the built-in art is tinted grey / purple / gold per level.
+If no PNG exists at all, the built-in art is tinted grey / purple / gold / diamond / ruby per level.
 
 ## Format rules
 

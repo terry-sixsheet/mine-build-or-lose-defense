@@ -53,7 +53,7 @@ after that it's a button under the title. Use Prev / Next (or ← →), Pause (o
 - **On a phone or tablet held upright** the map stays pinned on top while the panel scrolls underneath; held sideways,
   the map sits on the left with the panel beside it. Start Wave and Speed always stay in view. Tap a tile once to preview the tower and its
   range, tap the same tile again to build. The start menu becomes a scrolling single column.
-- Click a built tower to **Upgrade** (max level 3) or **Sell** (70% refund).
+- Click a built tower to **Upgrade** (max level 5) or **Sell** (70% refund).
 - `Space` or **Start Wave** sends the next wave. `F` cycles game speed ×1 / ×2 / ×3. `M` or the **Sound** button mutes.
 - Sound effects are generated in the browser (Web Audio), so there are no audio files. They start after your first click, which browsers require. Volume and every sound live in the `SFX` block of `index.html`.
 - Enemies walk the dirt path from the purple portal to the village house. Each leak costs hearts.
@@ -63,12 +63,12 @@ after that it's a button under the title. Use Prev / Next (or ← →), Pause (o
 
 | Tower | Cost | Upgrades | What it does |
 |---|---|---|---|
-| Fishing Rod | 60 | 50 / 80 | A standalone rod. Summons **TNT** onto the nearest path point; the TNT runs **backward** along the track. Lv1–2: passes through 2 enemies (damaging them), explodes on the 3rd. Lv3: **explodes on its first hit**, keeps travelling, passes through 10 more enemies, then explodes for good. |
-| Sword | 50 | 40 / 70 | A standalone sword planted in the grass. Short range; every swing hits **all** enemies in range. |
-| Crossbow | 80 | 60 / 100 | A standalone crossbow. Long range, single arrow at the enemy furthest along the path. Shows an aim line to its target. |
-| Player General | 120 | 110 / 160 | The only character tower. Soldiers orbit the General (1 → 5 → 9) and charge enemies that come near. Dead soldiers respawn. |
+| Fishing Rod | 60 | 50 / 80 / 120 / 170 | A standalone rod. Summons **TNT** onto the nearest path point; the TNT runs **backward** along the track. Lv1–2: passes through 2 enemies (damaging them), explodes on the 3rd. Lv3: **explodes on its first hit**, keeps travelling, passes through 10 more enemies (14 at Lv4, 18 at Lv5), then explodes for good. |
+| Sword | 50 | 40 / 70 / 110 / 160 | A standalone sword planted in the grass. Short range; every swing hits **all** enemies in range. |
+| Crossbow | 80 | 60 / 100 / 150 / 220 | A standalone crossbow. Long range, single arrow at the enemy furthest along the path. Shows an aim line to its target. |
+| Player General | 120 | 110 / 160 / 230 / 320 | The only character tower. Soldiers orbit the General (1 → 5 → 9 → 13 → 17) and charge enemies that come near. Dead soldiers respawn. |
 
-Towers show their level with coloured pips (grey → purple → gold); Lv3 sparkles. Hover any tower to see its range.
+Towers show their level with coloured pips (grey → purple → gold → diamond → ruby); Lv3 and up sparkle. Hover any tower to see its range.
 
 ## Bonus towers (Endless mode)
 
@@ -77,24 +77,23 @@ Towers show their level with coloured pips (grey → purple → gold); Lv3 spark
 | Snow Golem | 5 | 70 | Snowballs **slow** enemies to half speed. |
 | Lava Bucket | 6 | 90 | Short-range **burn aura**: constant damage to everything in range, no cooldown. |
 | Bee Hive | 7 | 85 | Bees chase enemies and **poison** them (damage over time). |
-| Lightning Rod | 8 | 130 | **Chain lightning** that jumps to 3 / 5 / 8 nearby enemies. |
+| Lightning Rod | 8 | 130 | **Chain lightning** that jumps to 3 / 5 / 8 / 10 / 12 nearby enemies. |
 | TNT Cannon | 9 | 150 | Slow bomb with **splash** damage on impact. |
-| Beacon | 0 | 160 | No attack. **Buffs** damage of every tower in range by +25 / 45 / 70%. |
-| Emerald Mine | Q | 120 | No attack. **Income**: +3 / 6 / 10 emeralds every 5 s. |
-| Jukebox | W | 140 | **Stuns** every enemy in range for 1 / 1.5 / 2 s. |
+| Beacon | 0 | 160 | No attack. **Buffs** damage of every tower in range by +25 / 45 / 70 / 100 / 135%. |
+| Emerald Mine | Q | 120 | No attack. **Income**: +3 / 6 / 10 / 15 / 21 emeralds every 5 s. |
+| Jukebox | W | 140 | **Stuns** every enemy in range for 1 / 1.5 / 2 / 2.5 / 2.8 s. |
 | Wither Skull | E | 140 | A skull that **pierces** every enemy along a straight line. |
-| Enderman | R | 170 | **Teleports** the leading enemy 4 / 6 / 8 tiles back down the track. |
-
-| Sniper | T | 350 | Shoots the mob with the **most HP left anywhere on the map**: 1000 / 1750 / 3000 damage, 5.5 s reload, range 100,000,000 tiles. |
-| 4th in Command | Y | 400 | Surrounded by **1 / 5 / 9 Player Generals**, each with 9 soldiers (9 / 45 / 81 soldiers). |
-| 3rd in Command | U | 2,500 | Surrounded by **1 / 5 / 9 maxed 4th in Command** towers (81 / 405 / 729 soldiers). |
-| 2nd in Command | I | 12,000 | Surrounded by **1 / 5 / 9 maxed 3rd in Command** towers (729 / 3,645 / 6,561 soldiers). |
-| 1st in Command | O | 60,000 | Surrounded by **1 / 5 / 9 maxed 2nd in Command** towers (6,561 / 32,805 / 59,049 soldiers). |
-| God | P | 500 | No attack. **Cuts the reload** of every tower in range by 3 / 5 / 6 seconds (never below 0.2 s). |
+| Enderman | R | 170 | **Teleports** the leading enemy 4 / 6 / 8 / 10 / 12 tiles back down the track. |
+| Sniper | T | 350 | Shoots the mob with the **most HP left anywhere on the map**: 1000 / 1750 / 3000 / 5000 / 8000 damage, 5.5 s reload, range 100,000,000 tiles. |
+| 4th in Command | Y | 400 | Surrounded by **1 / 5 / 9 / 13 / 17 Player Generals**, each with 9 soldiers (9 / 45 / 81 / 117 / 153 soldiers). |
+| 3rd in Command | U | 2,500 | Surrounded by **1 / 5 / 9 / 13 / 17 Lv3 4th in Command** towers (81 / 405 / 729 / 1,053 / 1,377 soldiers). |
+| 2nd in Command | I | 12,000 | Surrounded by **1 / 5 / 9 / 13 / 17 Lv3 3rd in Command** towers (729 / 3,645 / 6,561 / 9,477 / 12,393 soldiers). |
+| 1st in Command | O | 70,000 | Surrounded by **1 / 5 / 9 / 13 / 17 Lv3 2nd in Command** towers (6,561 / 32,805 / 59,049 / 85,293 / 111,537 soldiers). Upgrades: 80,000 / 90,000 / 100,000 / 110,000. |
+| God | P | 59,999 | No attack. **Cuts the reload** of every tower in range by 3 / 5 / 6 / 7 / 8 seconds (never below 0.2 s). Upgrades: 20,000 / 25,000 / 30,000 / 35,000. |
 
 Each rank's Lv1 is as strong as the rank below at Lv3. A tower only simulates up to 81 soldiers (`SIM_SOLDIERS`); when
 it commands more, each soldier you see stands for several (the tower's info panel says how many), with damage and HP
-multiplied to match, so a 59,049-soldier army doesn't freeze the game.
+multiplied to match, so a 111,537-soldier army doesn't freeze the game.
 
 Set `EXTRA_TOWERS_IN_CAMPAIGN = true` in the config to use them in Campaign too.
 
@@ -120,13 +119,16 @@ Each extra mob has a trick:
 - **Ravager** is unstoppable: slow, stun and the Enderman's teleport do nothing to it.
 
 - **Baby Zombie** is the boss: tiny, as fast as a spider, 10,000 HP, a boss bar across the top, and 10 hearts if it leaks.
-  It only appears in **Endless** every 15 waves: one on wave 15, two on wave 30, three on wave 45 … and ignores the Endless HP multiplier.
+  It appears in **Endless** in groups every 15 waves: one on wave 15, two on wave 30, three on wave 45 … and ignores the Endless HP multiplier.
   The four campaign towers cannot stop it (it crosses the map taking under 16% damage), so beating it means
   juggling it with Jukebox stuns, Enderman teleports and Snow Golem slows while everything else pours damage in.
 
-- **Chicken Jockey** is a Baby Zombie riding a chicken. It only appears in **Endless** every 20 waves: one on wave 20,
+- **Chicken Jockey** is a Baby Zombie riding a chicken. It appears in **Endless** in groups every 20 waves: one on wave 20,
   two on wave 40, three on wave 60 … When you kill the 10,000 HP chicken, a fresh **10,000 HP Baby Zombie jumps off**
   at that spot and keeps running. If the jockey leaks it costs 20 hearts (chicken and baby).
+
+**From wave 20 on, every wave has a boss** (`BOSS_EVERY_WAVE_FROM`). Waves without one of the scheduled bosses above get a single
+Baby Zombie (odd waves) or Chicken Jockey (even waves).
 
 Wardens appear on waves 5, 8 and 10 (two of them). Skeletons start on wave 3, Creepers on 4, the Witch on 6, the Ravager on 7.
 
@@ -137,7 +139,7 @@ Everything is in the `CONFIG` block at the top of the `<script>` in `index.html`
 numbers), `ENEMY_DEFS` (HP, speed, rewards), `WAVES`, `DIFFICULTIES` (the chart), `MAPS` (each map is a list of
 tile coordinates; add `cols`/`rows` for a custom grid size and `portrait:true` for a phone map), `genWave` /
 `ENDLESS_HP` (endless scaling), `LEVEL_ACCENT`, `ORBIT_SPEED`, `MAX_PLAYERS` and `PLAYER_COLORS` (co-op), `SIM_SOLDIERS`, `MIN_COOLDOWN` (God tower floor).
-The General's Lv3 soldier count is `soldiers:[1,5,9]` in `TOWER_DEFS.general`.
+`MAX_LEVEL` is 5; every per-level list in `TOWER_DEFS` needs that many entries. The General's soldier counts are `soldiers:[1,5,9,13,17]` in `TOWER_DEFS.general`.
 
 ## Your own art
 
