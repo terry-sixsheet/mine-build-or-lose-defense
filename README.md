@@ -90,7 +90,7 @@ Towers show their level with coloured pips (grey → purple → gold → diamond
 | 2nd in Command | I | 12,000 | Surrounded by **1 / 5 / 9 / 13 / 17 Lv3 3rd in Command** towers (729 / 3,645 / 6,561 / 9,477 / 12,393 soldiers). |
 | 1st in Command | O | 70,000 | Surrounded by **1 / 5 / 9 / 13 / 17 Lv3 2nd in Command** towers (6,561 / 32,805 / 59,049 / 85,293 / 111,537 soldiers). Upgrades: 80,000 / 90,000 / 100,000 / 110,000. |
 | God | P | 59,999 | No attack. **Cuts the reload** of every tower in range by 199.99999 seconds (never below 0.2 s), so everything in range fires every 0.2 s. Upgrades only widen its range (3 to 5 tiles): 20,000 / 25,000 / 30,000 / 35,000. |
-| 100-Player Emerald Mine | A | 1,000,000 | No attack. 100 players dig **2,000 / 5,000 / 9,000 / 14,000 / 20,000 emeralds** every 5 s. Upgrades: 20,000 / 30,000 / 40,000 / 50,000. |
+| 100-Player Emerald Mine | A | 1,000,000,000 | No attack. 100 players dig **2,000 / 5,000 / 9,000 / 14,000 / 20,000 emeralds** every 5 s. Upgrades: 20,000,000 / 30,000,000 / 40,000,000 / 50,000,000. |
 | God Sniper | S | 200,000 | Shoots the toughest mob anywhere for 100,000 / 250,000 / 500,000 / 1,000,000 / **infinite** damage, 200 s reload. Holds its shot for mobs with 1,000+ HP. A boss with phases loses one phase per shot. Upgrades: 100,000 / 150,000 / 200,000 / 250,000. |
 
 Each rank's Lv1 is as strong as the rank below at Lv3. A tower only simulates up to 81 soldiers (`SIM_SOLDIERS`); when
