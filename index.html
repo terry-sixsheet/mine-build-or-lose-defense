@@ -412,8 +412,8 @@ const TOWER_DEFS = {
     desc:'The top of the chain: surrounded by 1 / 5 / 9 / 13 / 17 Lv3 2nd in Command towers. Up to 111,537 soldiers.',
     cost:[70000,80000,90000,100000,110000], units:[1,5,9,13,17], range:[3.5,4,4.5,5,5.5], orbitRadius:[30,40,50,60,70], soldierHp:[36,36,36,36,36], soldierDmg:[4,4,4,4,4], respawn:[4,4,4,4,4] },
   god: { name:'God', key:'P', sprite:'tower_god', extra:true,
-    desc:'Does not attack. Cuts the RELOAD of every tower in range by 3 / 5 / 6 / 7 / 8 seconds (never below 0.2 s). Does not stack.',
-    cost:[59999,20000,25000,30000,35000], range:[3,3.5,4,4.5,5], haste:[3,5,6,7,8] },
+    desc:'Does not attack. Cuts the RELOAD of every tower in range by 199.99999 seconds (never below 0.2 s). Upgrades widen its range. Does not stack.',
+    cost:[59999,20000,25000,30000,35000], range:[3,3.5,4,4.5,5], haste:[199.99999,199.99999,199.99999,199.99999,199.99999] },
 };
 const ORDINAL = { 1:'1st', 2:'2nd', 3:'3rd', 4:'4th' };
 const isArmy = t => !!(t.def.soldiers || t.def.rank);
@@ -1452,7 +1452,7 @@ function render(){
     if (isArmy(t)) { ctx.save(); ctx.strokeStyle = 'rgba(255,210,60,.55)'; ctx.lineWidth = 2; ctx.setLineDash([5,5]); ctx.beginPath(); ctx.arc(t.x, t.y, stat(t,'orbitRadius'), 0, 7); ctx.stroke(); ctx.restore(); }
     if (t.type === 'sniper' && t.target && !t.target.dead) dashed(t.x + 20, t.y - 10, t.target.x, t.target.y, 'rgba(255,60,60,.45)');   // laser sight
     if (t.type === 'god') { const R = stat(t,'range')*TILE; ctx.fillStyle = 'rgba(255,230,120,' + (0.06 + Math.sin(G.time*3)*0.03) + ')'; ctx.beginPath(); ctx.arc(t.x, t.y, R, 0, 7); ctx.fill(); }
-    if (t.haste) { ctx.fillStyle = '#ffe14a'; ctx.font = 'bold 10px Courier New'; ctx.textAlign = 'center'; ctx.fillText('-' + t.haste + 's', t.x - 14, t.y - 16); }
+    if (t.haste) { ctx.fillStyle = '#ffe14a'; ctx.font = 'bold 10px Courier New'; ctx.textAlign = 'center'; ctx.fillText('⚡' + Math.round(cdOf(t)*100)/100 + 's', t.x - 12, t.y - 16); }
     if (t.def.rank) { const n = stat(t,'units'), child = t.def.rank === 4 ? sprName('tower_general', 3) : sprName('tower_cmd' + (t.def.rank + 1), 3);
       for (let i = 0; i < n; i++) { const u = unitPos(t, i); drawSpr(child, u.x, u.y, 26); } }
     if (t.type === 'crossbow' && t.target && !t.target.dead) { dashed(t.x, t.y - 6, t.target.x, t.target.y, 'rgba(255,255,255,.6)');

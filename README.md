@@ -89,7 +89,7 @@ Towers show their level with coloured pips (grey → purple → gold → diamond
 | 3rd in Command | U | 2,500 | Surrounded by **1 / 5 / 9 / 13 / 17 Lv3 4th in Command** towers (81 / 405 / 729 / 1,053 / 1,377 soldiers). |
 | 2nd in Command | I | 12,000 | Surrounded by **1 / 5 / 9 / 13 / 17 Lv3 3rd in Command** towers (729 / 3,645 / 6,561 / 9,477 / 12,393 soldiers). |
 | 1st in Command | O | 70,000 | Surrounded by **1 / 5 / 9 / 13 / 17 Lv3 2nd in Command** towers (6,561 / 32,805 / 59,049 / 85,293 / 111,537 soldiers). Upgrades: 80,000 / 90,000 / 100,000 / 110,000. |
-| God | P | 59,999 | No attack. **Cuts the reload** of every tower in range by 3 / 5 / 6 / 7 / 8 seconds (never below 0.2 s). Upgrades: 20,000 / 25,000 / 30,000 / 35,000. |
+| God | P | 59,999 | No attack. **Cuts the reload** of every tower in range by 199.99999 seconds (never below 0.2 s), so everything in range fires every 0.2 s. Upgrades only widen its range (3 to 5 tiles): 20,000 / 25,000 / 30,000 / 35,000. |
 
 Each rank's Lv1 is as strong as the rank below at Lv3. A tower only simulates up to 81 soldiers (`SIM_SOLDIERS`); when
 it commands more, each soldier you see stands for several (the tower's info panel says how many), with damage and HP
