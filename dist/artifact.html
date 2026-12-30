@@ -15,7 +15,7 @@
   h1{ font-size:15px; margin:0; letter-spacing:1px; line-height:1.25; text-shadow:2px 2px 0 #000; color:var(--accent); }
   .sub{ font-size:11px; color:var(--muted); margin-top:-6px; }
   .stats{ display:flex; flex-wrap:wrap; gap:2px 8px; justify-content:space-between; background:var(--panel2); border:2px solid #000; padding:8px; font-weight:bold; font-size:14px; }
-  .stats .money{ color:var(--accent);} .stats .lives{ color:var(--red);} .stats .wave{ color:var(--gold);}
+  .stats .money{ color:var(--accent);} .stats .ruby{ color:#ff6fa5;} .stats .lives{ color:var(--red);} .stats .wave{ color:var(--gold);}
   .shop{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .shopBtn{ background:#3a3a3a; border:2px solid #000; box-shadow:inset -2px -2px 0 #222, inset 2px 2px 0 #555; color:var(--text); padding:6px; cursor:pointer; text-align:left; font-family:inherit; display:flex; gap:6px; align-items:center; }
   .shopBtn:hover{ background:#474747; }
@@ -211,7 +211,7 @@
     <h1>⛏ MINE BUILD OR LOSE DEFENSE</h1>
     <div class="sub">15 maps · 5 difficulties · campaign, endless & co-op</div>
     <div id="panelTop">
-      <div class="stats"><span class="money" id="money"></span><span class="lives" id="lives"></span><span class="wave" id="waveLbl"></span></div>
+      <div class="stats"><span class="money" id="money" title="Emeralds"></span><span class="ruby" id="ruby" title="Rubies: dropped by bosses"></span><span class="lives" id="lives"></span><span class="wave" id="waveLbl"></span></div>
       <div id="coopInfo"></div>
       <button class="big" id="startBtn">▶ Start Wave 1</button>
       <div class="ctrls">
@@ -336,17 +336,17 @@ const ENEMY_DEFS = {
     trick:'Heals mobs around her every 2 s', heal:{ radius:1.5, amount:6, every:2 } },
   ravager:  { name:'Ravager',  hp:350, speed:35, reward:60, lives:3, size:60, sprite:'ravager',  dps:15,
     trick:'Unstoppable: immune to slow, stun and teleport', unstoppable:true },
-  baby:     { name:'Baby Zombie', hp:10000, speed:130, reward:500, lives:10, size:30, sprite:'baby', dps:8,
+  baby:     { name:'Baby Zombie', hp:10000, ruby:1, speed:130, reward:500, lives:10, size:30, sprite:'baby', dps:8,
     trick:'THE BOSS. Tiny, as fast as a spider, 10,000 HP. Leaks cost 10 hearts', boss:true },
-  jockey:   { name:'Chicken Jockey', hp:10000, speed:95, reward:400, lives:20, size:46, sprite:'jockey', dps:8,
+  jockey:   { name:'Chicken Jockey', hp:10000, ruby:1, speed:95, reward:400, lives:20, size:46, sprite:'jockey', dps:8,
     trick:'BOSS. A Baby Zombie riding a chicken. Kill the 10,000 HP chicken and the Baby Zombie jumps off and keeps running. Leaks cost 20 hearts', boss:true, drops:'baby', dropText:'THE BABY ZOMBIE JUMPS OFF!' },
   // ---- golems (Endless). flatHp = exactly this HP on every difficulty and wave ----
-  iron1: { name:'Iron Golem 1.0', hp:500000, speed:26, reward:5000, lives:10, size:72, sprite:'iron1', dps:60, boss:true, flatHp:true,
+  iron1: { name:'Iron Golem 1.0', hp:500000, ruby:5, speed:26, reward:5000, lives:10, size:88, sprite:'iron1', dps:60, boss:true, flatHp:true,
     trick:'BOSS. Slow, with 500,000 HP. Leaks cost 10 hearts' },
-  iron2: { name:'Iron Golem 2.0', hp:600000, speed:40, reward:7000, lives:15, size:76, sprite:'iron2', dps:80, boss:true, flatHp:true,
+  iron2: { name:'Iron Golem 2.0', hp:600000, ruby:6, speed:40, reward:7000, lives:15, size:84, sprite:'iron2', dps:80, boss:true, flatHp:true,
     trick:'BOSS. The upgraded model: faster than 1.0, with 600,000 HP. Leaks cost 15 hearts' },
   // phases = HP of each phase; when one is used up the next begins at full health. fixedSpeed = never sped up by difficulty or wave
-  blackgolem: { name:'Black Stone Golem', hp:600000, phases:[600000,700000,2000000], speed:TILE/10, fixedSpeed:true, reward:40000, lives:100, size:92, sprite:'blackgolem', dps:150, boss:true, flatHp:true,
+  blackgolem: { name:'Black Stone Golem', hp:600000, ruby:25, phases:[600000,700000,2000000], speed:TILE/10, fixedSpeed:true, reward:40000, lives:100, size:116, sprite:'blackgolem', dps:150, boss:true, flatHp:true,
     trick:'FINAL BOSS with 3 phases: 600,000, then 700,000, then 2,000,000 HP. Crawls 1 square every 10 seconds. If it gets through, you lose' },
   // ---- the Blook: a block with five more blocks inside. inner = only comes out of another mob ----
   blook1: { name:'Obsidian Blook', hp:10000, speed:45, reward:100, lives:6, size:46, sprite:'blook1', dps:10, flatHp:true, drops:'blook2',
@@ -433,7 +433,7 @@ const TOWER_DEFS = {
     cost:[59999,20000,25000,30000,35000], range:[3,3.5,4,4.5,5], haste:[199.99999,199.99999,199.99999,199.99999,199.99999] },
   mine100: { name:'100-Player Emerald Mine', key:'A', sprite:'tower_mine100', extra:true, crew:100,
     desc:'Does not attack. 100 players dig together: 2,000 / 5,000 / 9,000 / 14,000 / 20,000 emeralds every 5 seconds.',
-    cost:[20000,20000,30000,40000,50000], income:[2000,5000,9000,14000,20000], every:[5,5,5,5,5] },
+    cost:[1000000,20000,30000,40000,50000], income:[2000,5000,9000,14000,20000], every:[5,5,5,5,5] },
   // minHp: with a long reload it holds its shot until a mob with at least this much HP shows up
   godsniper: { name:'God Sniper', key:'S', sprite:'tower_godsniper', extra:true, snipe:true, minHp:1000,
     desc:'Shoots the toughest mob ANYWHERE on the map. INFINITE damage at Lv5, but a 200 s reload, so it saves its shot for mobs with 1,000+ HP. A boss with phases loses one phase per shot.',
@@ -937,42 +937,75 @@ PIX.tower_god = [
 // command towers = the Player General in a different coat per rank
 for (const [r, coat] of [[4,'R'], [3,'E'], [2,'T'], [1,'k']]) PIX['tower_cmd' + r] = PIX.tower_general.map(row => row.replace(/b/g, coat));
 const SPR = {}, USER_SPR = new Set();   // USER_SPR = names that were replaced by a PNG from assets/
-// golems: one body, three metals. Blooks: one block shape, six fillings
-const swapPix = (rows, map) => rows.map(r => r.replace(/./g, c => map[c] || c));
-PIX.tower_mine100 = swapPix(PIX.tower_mine, { S:'Q', s:'Y' });
-PIX.tower_godsniper = swapPix(PIX.tower_sniper, { k:'Y', N:'W', C:'R' });
-PIX.iron1 = [
-"......IIII......",
-".....IIIIII.....",
-".....IRIIRI.....",
-".....IIiiII.....",
-"......mNNm......",
-"iIIIIIIIIIIIIIIi",
-"iIIIIIIIIIIIIIIi",
-"iIi.IIIIIIII.iIi",
-"iIi.IImNNmII.iIi",
-"iIi.IImNNmII.iIi",
-"iIi.iIIIIIIi.iIi",
-"iIi..iIIIIi..iIi",
-"mmm..III.III.mmm",
-"mmm..III.III.mmm",
-".....III.III....",
-"....mmmm.mmmm..."];
-PIX.iron2 = swapPix(PIX.iron1, { R:'C', N:'C', i:'c', m:'b' });
-PIX.blackgolem = swapPix(PIX.iron1, { I:'q', i:'g', m:'Q', R:'L', N:'L' });
-PIX.blackgolem[6] = "gqqLqqqqqqqqLqqg"; PIX.blackgolem[7] = "gqg.LqqqqqqL.gqg"; PIX.blackgolem[10] = "gLg.gqLqqLqg.gLg"; PIX.blackgolem[13] = "QQQ..qLq.qLq.QQQ";
-function blookPix(fill, eye){ return Array.from({ length:16 }, (_, y) => Array.from({ length:16 }, (_, x) => {
-  if (y === 15) return (x > 2 && x < 6) || (x > 9 && x < 13) ? 'K' : '.';
-  if (x < 1 || x > 14 || y < 1) return '.';
-  if (x === 1 || x === 14 || y === 1 || y === 14) return 'K';
-  if (y > 5 && y < 9 && (x === 4 || x === 5 || x === 10 || x === 11)) return y > 6 && (x === 5 || x === 11) ? 'K' : eye;
-  return y === 11 && x > 5 && x < 10 ? 'K' : fill(x, y); }).join('')); }
-PIX.blook1 = blookPix((x, y) => (x*7 + y*11) % 9 === 0 ? 'p' : (x*3 + y*5) % 7 < 2 ? 'u' : 'o', 'V');
-PIX.blook2 = blookPix((x, y) => (x === 3 || x === 12) && (y === 3 || y === 12) ? 's' : y % 4 === 1 ? 'i' : 'I', 'W');
-PIX.blook3 = blookPix((x, y) => x === 12 && y === 10 ? 'Y' : x === 2 || x === 13 || x === 7 || y === 2 || y === 9 || y === 13 ? 'n' : 'N', 'W');
-PIX.blook4 = blookPix((x, y) => 'ROYElV'[(y - 2) >> 1], 'W');
-PIX.blook5 = blookPix((x, y) => y > 9 && x > 3 && x < 12 ? 'H' : (x < 6 && y < 5) || (x > 9 && y > 8) || (x > 10 && y < 6) ? 'k' : 'W', 'W');
-PIX.blook6 = blookPix((x, y) => y > 11 || x === 13 ? 'r' : 'R', 'W');
+// Bigger sprites are drawn with shapes instead of typed rows: n x n pixels, same palette letters as PAL
+function pixArt(n, draw){
+  const g = Array.from({ length:n }, () => Array(n).fill('.'));
+  const p = {
+    dot(x, y, c){ x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < n && y < n) g[y][x] = c; },
+    rect(x, y, w, h, c){ for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p.dot(x + i, y + j, c); },
+    box(x, y, w, h, c, edge){ p.rect(x, y, w, h, edge); p.rect(x + 1, y + 1, w - 2, h - 2, c); },
+    line(x0, y0, x1, y1, c, w){ w = w || 1; const k = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * 2; for (let i = 0; i <= k; i++) { const x = x0 + (x1 - x0)*i/k, y = y0 + (y1 - y0)*i/k; if (w === 1) p.dot(x, y, c); else p.rect(Math.round(x - w/2), Math.round(y - w/2), w, w, c); } },
+    oval(cx, cy, rx, ry, c){ for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (((x - cx)/rx)**2 + ((y - cy)/ry)**2 <= 1) g[y][x] = c; },
+    poly(pts, c){ for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let on = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [d, e] = pts[j]; if ((b > y) !== (e > y) && x < (d - a)*(y - b)/(e - b) + a) on = !on; } if (on) g[y][x] = c; } },
+    // a crane-like beam: two rails with X braces between them
+    truss(x0, y0, x1, y1, w, rail, brace, back){ const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0)/L, uy = (y1 - y0)/L, nx = -uy*w/2, ny = ux*w/2, k = Math.max(1, Math.round(L/(w*1.3)));
+      p.line(x0, y0, x1, y1, back, w);
+      for (let i = 0; i < k; i++) { const a = L*i/k, b = L*(i + 1)/k; p.line(x0 + ux*a + nx, y0 + uy*a + ny, x0 + ux*b - nx, y0 + uy*b - ny, brace); p.line(x0 + ux*a - nx, y0 + uy*a - ny, x0 + ux*b + nx, y0 + uy*b + ny, brace); }
+      p.line(x0 + nx, y0 + ny, x1 + nx, y1 + ny, rail); p.line(x0 - nx, y0 - ny, x1 - nx, y1 - ny, rail); },
+    outline(c){ const o = g.map(r => r.slice()); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (o[y][x] === '.' && [[1,0],[-1,0],[0,1],[0,-1]].some(([i, j]) => o[y + j] && o[y + j][x + i] && o[y + j][x + i] !== '.')) g[y][x] = c; },
+    mask(f){ for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!f(x, y)) g[y][x] = '.'; },
+    each(f){ for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (g[y][x] !== '.') g[y][x] = f(x, y, g[y][x]); }
+  };
+  draw(p); return g.map(r => r.join(''));
+}
+// Black Stone Golem: four beam arms, a sword, two shoulder blades, a spiky head with a toothy mouth, long beam legs
+PIX.blackgolem = pixArt(112, p => {
+  const k = 1.75, L = (a, b, c, d, col, w) => p.line(a*k, b*k, c*k, d*k, col, w), T = (a, b, c, d, w) => p.truss(a*k, b*k, c*k, d*k, w, 'S', 'm', 'g'), B = (x, y, w, h, c, e) => p.box(Math.round(x*k), Math.round(y*k), Math.round(w*k), Math.round(h*k), c, e), P = (pts, c) => p.poly(pts.map(([x, y]) => [x*k, y*k]), c);
+  T(23, 34, 14, 39, 9); T(14, 39, 17, 56, 9); T(34, 34, 43, 38, 9); T(43, 38, 44, 56, 9);               // legs
+  B(10, 56, 14, 7, 'Q', 'm'); B(37, 56, 14, 7, 'Q', 'm');                                               // feet
+  T(21, 20, 11, 14, 7); T(11, 14, 4, 21, 7); T(22, 28, 12, 25, 7); T(12, 25, 6, 31, 7);                 // left arms
+  T(36, 20, 44, 12, 7); T(44, 12, 51, 14, 7); T(36, 28, 43, 22, 7); T(43, 22, 49, 25, 7);               // right arms
+  L(2.5, 21, 5, 24, 'Q', 8); L(4, 31, 7.5, 34, 'Q', 8); L(52.5, 12, 51.5, 16, 'Q', 8);                  // hands
+  L(51, 26, 61.5, 11, 'M', 6); L(51.8, 26.4, 62, 11.8, 'S', 2); L(53, 18.5, 58, 23.5, 'Y', 3); L(51, 24, 49.5, 28, 'Q', 9);   // sword
+  B(21, 23, 15, 13, 'g', 'q'); B(24, 26, 2, 7, 'L', 'L'); B(31, 26, 2, 7, 'L', 'L'); B(26, 26, 5, 1, 'L', 'L'); B(27, 28, 3, 3, 'Y', 'O');   // chest plate
+  P([[16, 5], [20, 9], [25, 26], [20, 24]], 'q'); P([[41, 5], [37, 9], [32, 26], [37, 24]], 'q'); L(17, 7, 22, 23, 'm'); L(40, 7, 35, 23, 'm');     // shoulder blades
+  const x = 28.5*k, y = 17*k; for (let i = 0; i < 20; i++) { const a = i/20*Math.PI*2; L(28.5, 17, 28.5 + Math.cos(a)*8.6, 17 + Math.sin(a)*7.8, 'M', 2); }   // spikes
+  p.oval(x, y, 12, 10, 'M'); p.oval(x, y + 1, 9, 6, 'K'); p.oval(x, y + 1, 6, 2, 'L');
+  for (let i = -3; i <= 3; i++) { const h = 6*Math.sqrt(1 - (i/3.7)**2); p.rect(Math.round(x + i*2.4), Math.round(y + 1 - h), 1, 3, 'W'); p.rect(Math.round(x + i*2.4), Math.round(y + h - 2), 1, 3, 'W'); }
+  p.outline('K'); });
+// Iron Golem 1.0: angry eyes, long swinging arms, a gun turret on each shoulder
+PIX.iron1 = pixArt(64, p => {
+  p.rect(25, 14, 21, 24, 'I'); p.rect(25, 34, 21, 4, 'i'); p.rect(23, 37, 10, 25, 'I'); p.rect(38, 37, 10, 25, 'I'); p.rect(31, 38, 2, 24, 'i'); p.rect(46, 38, 2, 24, 'i'); p.rect(33, 37, 5, 4, 'i');
+  p.line(27, 27, 32, 31, 'E'); p.line(32, 31, 31, 35, 'E'); p.line(43, 25, 40, 30, 'E');               // vines
+  p.poly([[19, 13], [27, 14], [14, 46], [5, 42]], 'I'); p.poly([[25, 14], [27, 14], [14, 46], [11, 45]], 'i'); p.poly([[42, 12], [50, 11], [59, 38], [52, 41]], 'I'); p.poly([[48, 11], [50, 11], [59, 38], [56, 39]], 'i');
+  p.line(27, 15, 24, 24, 's'); p.line(42, 15, 45, 24, 's');
+  p.rect(22, 9, 2, 5, 's'); p.box(19, 5, 8, 5, 'm', 's'); p.rect(12, 7, 7, 2, 's'); p.rect(45, 7, 2, 5, 's'); p.box(42, 2, 8, 5, 'm', 's'); p.rect(50, 4, 7, 2, 's');   // turrets
+  p.box(28, 8, 14, 14, 'I', 'i'); p.poly([[30, 11], [30, 16], [35, 16]], 'R'); p.poly([[40, 11], [40, 16], [36, 16]], 'R'); p.box(33, 16, 4, 8, 'N', 'n');
+  p.outline('K'); });
+// Iron Golem 2.0: hunched over on long clawed arms, a cannon on one shoulder and a round gun on the other
+PIX.iron2 = pixArt(64, p => {
+  p.rect(16, 19, 25, 13, 'I'); p.rect(16, 29, 25, 3, 'i'); p.rect(22, 32, 14, 14, 'I'); p.rect(28, 38, 3, 8, '.'); p.rect(26, 32, 2, 14, 'i'); p.rect(34, 32, 2, 14, 'i');
+  for (const x of [7, 39]) { p.rect(x, 19, 11, 34, 'I'); p.rect(x + 9, 19, 2, 34, 'i'); p.rect(x, 34, 11, 2, 'm'); for (const f of [-2, 4, 10]) p.line(x + 5 + (f - 4)*0.5, 53, x + f + 1, 61, 'm', 3); }
+  p.line(10, 22, 14, 30, 'l'); p.line(43, 22, 47, 30, 'l');
+  p.oval(13, 12, 7, 6.5, 's'); p.oval(13, 12, 5, 4.5, 'm'); p.oval(13, 12, 2.5, 2.4, 'C'); p.rect(19, 9, 5, 4, 's');
+  p.rect(37, 14, 10, 5, 's'); p.box(35, 3, 14, 11, 'm', 's'); p.box(49, 6, 11, 5, 'S', 's'); p.rect(58, 5, 3, 7, 's');
+  p.box(23, 11, 13, 17, 'I', 'i'); p.rect(26, 16, 3, 3, 'C'); p.rect(31, 16, 3, 3, 'C'); p.line(25, 14, 28, 15, 's'); p.line(34, 14, 31, 15, 's'); p.box(28, 20, 4, 10, 'N', 'n');
+  p.outline('K'); });
+// Blooks: rounded blocks, one pattern each. The door is a tall rectangle.
+const blookArt = (base, draw) => pixArt(24, p => { p.rect(1, 1, 22, 22, base); draw(p); p.mask((x, y) => { const i = Math.min(x, 23 - x), j = Math.min(y, 23 - y); return i > 0 && j > 0 && i + j > 3; }); p.outline('K'); });
+PIX.blook1 = blookArt('o', p => { p.oval(2, 9, 4, 4.5, 'V'); p.oval(2, 9, 3, 3.5, 'p'); p.oval(8, 22, 5.5, 4.5, 'V'); p.oval(8, 22, 4.5, 3.5, 'p'); p.line(14, 4, 20, 13, 'V', 6); p.line(14, 4, 20, 13, 'p', 4); });
+PIX.blook2 = blookArt('I', p => { p.rect(1, 1, 5, 22, 'i'); p.rect(6, 1, 1, 22, 's'); for (let y = 4; y < 21; y += 3) p.rect(9, y, 1, 1, 'K'); p.line(15, 5, 19, 9, 'W', 2); });
+PIX.blook3 = pixArt(24, p => { p.box(4, 1, 16, 22, 'N', 'n'); p.box(7, 4, 10, 5, 'C', 'n'); p.box(7, 14, 8, 6, 'C', 'n'); p.rect(17, 12, 2, 2, 'Y'); p.outline('K'); });
+PIX.blook4 = blookArt('R', p => p.each((x, y) => 'ROYElV'[Math.floor((x + y) / 4) % 6]));
+PIX.blook5 = blookArt('W', p => { p.oval(8, 8, 3, 3.2, 'k'); p.oval(16, 6, 2.5, 2.6, 'k'); p.oval(16, 14, 2.6, 3.4, 'k'); p.oval(8, 18, 3.2, 2.6, 'k'); });
+PIX.blook6 = blookArt('R', () => {});
+// 100-Player Emerald Mine: a stone block with a dark way in
+PIX.tower_mine100 = pixArt(32, p => { p.box(2, 5, 28, 21, 'S', 's'); for (const [x, y] of [[5, 8], [24, 8], [5, 20], [25, 19], [14, 7]]) { p.rect(x, y, 3, 3, 'E'); p.dot(x + 1, y - 1, 'E'); p.dot(x + 1, y + 3, 'E'); p.dot(x + 1, y + 1, 'W'); }
+  p.oval(15.5, 18, 7.6, 8, 'n'); p.oval(15.5, 18.5, 6, 6.6, 'K'); p.rect(2, 26, 28, 3, 'A'); p.outline('K'); });
+// God Sniper: a shooter lying behind a long scoped rifle on a bipod
+PIX.tower_godsniper = pixArt(32, p => { p.line(6, 17, 2, 27, 'b', 3); p.line(7, 17, 9, 27, 'b', 3); p.line(7, 13, 7, 19, 'W', 5); p.oval(7, 8, 3.4, 3.4, 'F'); p.rect(4, 4, 7, 2, 'Y');
+  p.line(8, 14, 15, 15, 'F', 2); p.rect(9, 12, 7, 3, 'W'); p.rect(14, 11, 17, 2, 'Y'); p.rect(29, 10, 2, 4, 'W'); p.rect(13, 7, 8, 2, 'k'); p.rect(20, 7, 1, 2, 'R'); p.rect(14, 9, 1, 2, 'k'); p.rect(19, 9, 1, 2, 'k');
+  p.line(23, 13, 19, 26, 's', 2); p.line(24, 13, 28, 26, 's', 2); p.rect(1, 28, 30, 2, 'A'); p.outline('K'); });
 function buildPixel(rows, accent){
   const h = rows.length, w = Math.max(...rows.map(r => r.length));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -1202,7 +1235,7 @@ const SEL = { mode: store.get('bd_mode') || 'campaign', diff: store.get('bd_diff
 if (!DIFFICULTIES[SEL.diff]) SEL.diff = 'normal'; if (!MAPS[SEL.map]) SEL.map = 0;
 function reset(){
   const diff = DIFFICULTIES[SEL.diff];
-  G = { mode:SEL.mode, diff, started:false, players:[{ pid:0, money:diff.money }], coop:false, lives:diff.lives, wave:0, waveRunning:false, spawnQ:[], waveT:0, time:0,
+  G = { mode:SEL.mode, diff, started:false, players:[{ pid:0, money:diff.money, ruby:0 }], coop:false, lives:diff.lives, wave:0, waveRunning:false, spawnQ:[], waveT:0, time:0,
         enemies:[], towers:[], lures:[], arrows:[], soldiers:[], fx:[],
         shopSel:null, towerSel:null, hover:null, touchTile:null, speed:1, over:null, uid:1 };
   document.getElementById('overlay').style.display = 'none'; $('speedBtn').textContent = 'Speed ×1';
@@ -1216,14 +1249,15 @@ function startGame(net){
   buildMap(SEL.map); reset(); G.started = true;
   // one wallet per player (pid = player number - 1). Co-op players all start with the difficulty's money.
   const pids = NET.role === 'host' ? [0, ...NET.conns.map(c => c.pid)] : NET.role === 'guest' ? net.pids : [0];
-  G.players = []; for (const pid of pids) G.players[pid] = { pid, money:G.diff.money };
-  for (let i = 0; i < G.players.length; i++) if (!G.players[i]) G.players[i] = { pid:i, money:0, gone:true };
+  G.players = []; for (const pid of pids) G.players[pid] = { pid, money:G.diff.money, ruby:0 };
+  for (let i = 0; i < G.players.length; i++) if (!G.players[i]) G.players[i] = { pid:i, money:0, ruby:0, gone:true };
   G.coop = !!NET.role;
   document.getElementById('startScreen').style.display = 'none';
   document.querySelector('.sub').textContent = MAPS[SEL.map].name + ' · ' + G.diff.name + ' · ' + (G.mode === 'endless' ? 'Endless' : 'Campaign') + (G.coop ? ' · Co-op ' + pids.length + 'P' : '');
   refreshShop(); renderInfo(true); refreshCoopUI(); SFX.play('start');
   if (NET.role === 'host') { NET.fxOut = []; NET.sfx.clear(); NET.logOut = null; broadcast({ t:'start', map:SEL.map, diff:SEL.diff, pids }); }
 }
+const myRuby = () => (G.players[NET.me] || G.players[0]).ruby;   // rubies: dropped by bosses, nothing to buy with them yet
 const myMoney = () => (G.players[NET.me] || G.players[0]).money;
 let HIT_BY = 0;   // player whose tower is dealing damage right now: gets the kill reward
 const dist = (a, b) => Math.hypot(a.x-b.x, a.y-b.y);
@@ -1254,6 +1288,7 @@ function damageEnemy(e, amt, quiet){
     e.hp = e.maxHp = next; fx({ type:'text', text:'PHASE ' + (phaseOf(e) + 1) + '!', x:W/2, y:H/2, color:'#ff7a3c', dur:2.5 });
     fx({ type:'burst', x:e.x, y:e.y, n:16, sp:140, color:'#ff5a1f', dur:0.8 }); fx({ type:'ring', x:e.x, y:e.y, r0:10, r1:120, color:'#ff5a1f', dur:0.8 }); SFX.play('boss'); return; }
   if (e.hp <= 0) { e.dead = true; const killer = (G.players[HIT_BY] && !G.players[HIT_BY].gone) ? HIT_BY : 0; G.players[killer].money += e.reward;
+    if (e.def.ruby) { G.players[killer].ruby += e.def.ruby; fx({ type:'text', text:'+' + e.def.ruby + ' ♦', x:e.x, y:e.y-38, color:'#ff6fa5', dur:1.5 }); }
     fx({ type:'text', text:'+'+e.reward, x:e.x, y:e.y-20, color:G.coop ? PLAYER_COLORS[killer] : '#7CFC8A' }); SFX.play(e.type === 'warden' || e.type === 'ravager' || e.def.boss ? 'killBig' : 'kill');
     if (e.def.drops) { // jockey → baby, Blook → the next Blook inside: it appears right there and keeps going
       spawnEnemy(e.def.drops, e.dist); if (e.def.dropText) fx({ type:'text', text:e.def.dropText, x:W/2, y:H/2 + 30, color:'#ffd23c', dur:2.5 });
@@ -1604,23 +1639,23 @@ function bar(x, y, w, k, col){ ctx.fillStyle = '#000'; ctx.fillRect(x-w/2-1, y-1
 const $ = id => document.getElementById(id);
 function updateStats(){
   const endless = G.mode === 'endless';
-  $('money').textContent = '💎 ' + Math.floor(myMoney()); $('lives').textContent = '♥ ' + G.lives; $('waveLbl').textContent = 'Wave ' + G.wave + (endless ? ' ∞' : '/' + MAX_WAVE);
+  $('money').textContent = '💎 ' + Math.floor(myMoney()); $('ruby').textContent = '♦ ' + myRuby(); $('lives').textContent = '♥ ' + G.lives; $('waveLbl').textContent = 'Wave ' + G.wave + (endless ? ' ∞' : '/' + MAX_WAVE);
   const sb = $('startBtn'); sb.disabled = G.waveRunning || !!G.over || !G.started || (!endless && G.wave >= MAX_WAVE);
   sb.textContent = G.waveRunning ? '… Wave ' + G.wave + ' running' : ((!endless && G.wave >= MAX_WAVE) ? 'All waves done' : '▶ Start Wave ' + (G.wave+1));
   for (const b of document.querySelectorAll('.shopBtn')) { const def = TOWER_DEFS[b.dataset.type]; b.classList.toggle('poor', myMoney() < def.cost[0]); b.classList.toggle('sel', G.shopSel === b.dataset.type); }
-  if (G.coop) $('coopInfo').innerHTML = G.players.map((p, i) => p.gone ? '' : '<div class="' + (i === NET.me ? 'me' : '') + '" style="color:' + PLAYER_COLORS[i] + '">■ P' + (i+1) + (i === 0 ? ' (host)' : '') + (i === NET.me ? ' · you' : '') + '<span style="float:right">💎 ' + Math.floor(p.money) + '</span></div>').join('');
+  if (G.coop) $('coopInfo').innerHTML = G.players.map((p, i) => p.gone ? '' : '<div class="' + (i === NET.me ? 'me' : '') + '" style="color:' + PLAYER_COLORS[i] + '">■ P' + (i+1) + (i === 0 ? ' (host)' : '') + (i === NET.me ? ' · you' : '') + '<span style="float:right">💎 ' + Math.floor(p.money) + ' <b style="color:#ff6fa5">♦ ' + p.ruby + '</b></span></div>').join('');
   renderInfo(false);
 }
 function refreshShop(){
   const shop = $('shop'); shop.innerHTML = '';
   for (const k in TOWER_DEFS) { const d = TOWER_DEFS[k]; if (d.extra && !extrasAllowed()) continue;
     const b = document.createElement('button'); b.className = 'shopBtn' + (d.extra ? ' extra' : ''); b.dataset.type = k; b.title = d.desc;
-    b.innerHTML = '<canvas width="16" height="16"></canvas><span class="t"><b>' + d.name + '</b><span class="c">💎 ' + d.cost[0].toLocaleString('en-US') + '</span> <span class="k">[' + d.key + ']</span></span>';
+    b.innerHTML = '<canvas width="32" height="32"></canvas><span class="t"><b>' + d.name + '</b><span class="c">💎 ' + d.cost[0].toLocaleString('en-US') + '</span> <span class="k">[' + d.key + ']</span></span>';
     b.onclick = () => { G.shopSel = (G.shopSel === k ? null : k); G.towerSel = null; renderInfo(true); SFX.play('click'); }; shop.appendChild(b); }
   refreshShopIcons();
 }
 function refreshShopIcons(){
-  for (const b of document.querySelectorAll('.shopBtn')) { const c = b.querySelector('canvas'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 16, 16); const s = SPR[sprName(TOWER_DEFS[b.dataset.type].sprite, 1)]; if (s) x.drawImage(s, 0, 0, 16, 16); }
+  for (const b of document.querySelectorAll('.shopBtn')) { const c = b.querySelector('canvas'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 32, 32); const s = SPR[sprName(TOWER_DEFS[b.dataset.type].sprite, 1)]; if (s) x.drawImage(s, 0, 0, 32, 32); }
 }
 let infoSig = '';
 function renderInfo(force){
@@ -2048,7 +2083,7 @@ function introLoad(i){
   const chips = []; let text;
   if (c.g === 'mob') { const d = ENEMY_DEFS[c.k], sp = d.speed >= 120 ? 'Very fast' : d.speed >= 80 ? 'Fast' : d.speed >= 50 ? 'Normal speed' : d.speed >= 30 ? 'Slow' : d.speed >= 10 ? 'Very slow' : '1 square / 10 s';
     if (d.boss) chips.push('<b class="boss">BOSS</b>');
-    chips.push('❤ ' + hpText(d), '🏃 ' + sp, '💔 ' + d.lives + (d.lives > 1 ? ' hearts' : ' heart') + ' if it gets through', '💎 ' + iFmt(d.reward) + ' per kill');
+    chips.push('❤ ' + hpText(d), '🏃 ' + sp, '💔 ' + d.lives + (d.lives > 1 ? ' hearts' : ' heart') + ' if it gets through', '💎 ' + iFmt(d.reward) + ' per kill'); if (d.ruby) chips.push('<i style="color:#ff6fa5;font-style:normal">♦</i> ' + d.ruby + (d.ruby > 1 ? ' rubies' : ' ruby'));
     text = d.trick ? d.trick + '.' : spec.text || '';
   } else { const d = TOWER_DEFS[c.k], span = (a, u) => a[0] === a[MAX_LEVEL-1] ? iFmt(a[0]) + u : iFmt(a[0]) + '–' + iFmt(a[MAX_LEVEL-1]) + u;
     chips.push('💎 ' + d.cost[0].toLocaleString('en-US') + ' to build');
@@ -2175,7 +2210,7 @@ function hostAccept(conn){
     if (NET.role !== 'host') return;
     if (G.started) {   // hand the leaver's towers and emeralds to the host so nothing is wasted
       const pl = G.players[conn.pid];
-      if (pl && !pl.gone) { G.players[0].money += pl.money; pl.money = 0; pl.gone = true; for (const t of G.towers) if (t.owner === conn.pid) t.owner = 0; }
+      if (pl && !pl.gone) { G.players[0].money += pl.money; pl.money = 0; G.players[0].ruby += pl.ruby; pl.ruby = 0; pl.gone = true; for (const t of G.towers) if (t.owner === conn.pid) t.owner = 0; }
       log('P' + (conn.pid+1) + ' left. Their towers and emeralds go to P1.'); }
     else { coopStatus('P' + (conn.pid+1) + ' left.'); showStart(); }
   });
@@ -2190,7 +2225,7 @@ const r2 = v => Math.round(v * 100) / 100;
 function hostSend(dt){
   if (!G.started || !NET.conns.length) return;
   NET.sendT += dt; if (NET.sendT < SNAP_EVERY) return; NET.sendT = 0;
-  const snap = { t:'s', w:G.wave, wr:G.waveRunning ? 1 : 0, l:G.lives, sp:G.speed, ov:G.over, p:G.players.map(p => p.gone ? -1 : Math.floor(p.money)),   // -1 = left the game
+  const snap = { t:'s', w:G.wave, wr:G.waveRunning ? 1 : 0, l:G.lives, sp:G.speed, ov:G.over, p:G.players.map(p => p.gone ? -1 : Math.floor(p.money)), r:G.players.map(p => p.ruby),   // -1 = left the game
     en:G.enemies.filter(e => !e.dead).map(e => [e.id, e.type, Math.round(e.x), Math.round(e.y), Math.round(e.hp*10)/10, e.maxHp, e.flip ? 1 : 0,
       (e.slowT > 0 ? 1 : 0) | (e.poisonT > 0 ? 2 : 0) | (e.burnT > 0 ? 4 : 0) | (e.stunT > 0 ? 8 : 0) | (e.hit > 0 ? 16 : 0), Math.round(e.dist)]),
     tm:r2(G.time),
@@ -2249,7 +2284,7 @@ function hostGone(){
 function applySnap(d){
   if (!d.wr && d.w > 0 && !d.ov) { const best = +(store.get(bestKey()) || 0); if (d.w > best) store.set(bestKey(), d.w); }   // guests keep a best score too
   G.time = d.tm; G.wave = d.w; G.waveRunning = !!d.wr; G.lives = d.l; if (G.speed !== d.sp) { G.speed = d.sp; $('speedBtn').textContent = 'Speed ×' + G.speed; }
-  d.p.forEach((m, i) => { if (!G.players[i]) G.players[i] = { pid:i, money:0 }; G.players[i].money = Math.max(0, m); G.players[i].gone = m < 0; });
+  d.p.forEach((m, i) => { if (!G.players[i]) G.players[i] = { pid:i, money:0, ruby:0 }; G.players[i].money = Math.max(0, m); G.players[i].ruby = (d.r && d.r[i]) || 0; G.players[i].gone = m < 0; });
   const oldE = new Map(G.enemies.map(e => [e.id, e])), oldT = new Map(G.towers.map(t => [t.id, t]));
   G.enemies = d.en.map(([id, type, x, y, hp, maxHp, flip, fl, dd]) => {
     let e = oldE.get(id); if (!e) e = { id, type, def:ENEMY_DEFS[type], x, y, wob:Math.random()*6 };
