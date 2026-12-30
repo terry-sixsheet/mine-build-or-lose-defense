@@ -16,6 +16,9 @@ so you can add them one at a time.
 | `ravager.png` | Ravager mini-boss enemy | 60 px |
 | `baby.png` | Baby Zombie boss (tiny!) | 30 px |
 | `jockey.png` | Chicken Jockey boss (Baby Zombie riding a chicken) | 46 px |
+| `iron1.png`, `iron2.png` | Iron Golem 1.0 and 2.0 bosses | 72 / 76 px |
+| `blackgolem.png` | Black Stone Golem boss | 92 px |
+| `blook1.png` … `blook6.png` | Blook layers: obsidian, metal, door, rainbow, cow, red | 46 → 30 px |
 | `tower_rod.png` | Fishing Rod (level 1) — standalone rod, no base | 48 px |
 | `tower_sword.png` | Sword (level 1) — standalone sword, no base | 48 px |
 | `tower_crossbow.png` | Crossbow (level 1) — standalone crossbow, no base | 48 px |
@@ -38,6 +41,8 @@ so you can add them one at a time.
 | `tower_wither.png` | Wither Skull (black skull) |
 | `tower_enderman.png` | Enderman (tall black figure, purple eyes) |
 | `tower_sniper.png` | Sniper rifle on a tripod |
+| `tower_godsniper.png` | God Sniper (white and gold rifle) |
+| `tower_mine100.png` | 100-Player Emerald Mine |
 | `tower_cmd4.png` | 4th in Command (General in a red coat) |
 | `tower_cmd3.png` | 3rd in Command (General in a green coat) |
 | `tower_cmd2.png` | 2nd in Command (General in a teal coat) |
