@@ -129,7 +129,7 @@ The golems and Blooks are **Endless only** and always have exactly the HP above 
 
 - **Blook**: from wave 12, every 3 waves, one more every 12 waves. Break a layer and the next one drops out on the spot.
 - **Iron Golem 1.0**: waves 30, 40, 50 … **Iron Golem 2.0**: waves 35, 45, 55 …
-- **Black Stone Golem**: waves 50, 75, 100 … Each phase starts at full health. Its speed never changes with difficulty or wave.
+- **Black Stone Golem**: waves 30, 35, 40 … Each phase starts at full health. Its speed never changes with difficulty or wave.
 
 The other extra mobs each have a trick:
 
