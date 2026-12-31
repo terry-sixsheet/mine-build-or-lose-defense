@@ -99,6 +99,13 @@
   canvas, button, .shopBtn{ touch-action:manipulation; }   /* no double-tap zoom on controls */
   .touchOnly{ display:none; }
   /* intro: animated "meet the mobs & towers" cards */
+  #startBtns{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; } #acctBtn, #acctBox button{ background:#2f3a4a; color:var(--text); border:2px solid #000; box-shadow:0 0 0 2px #555; padding:8px 14px; font-family:inherit; font-weight:bold; font-size:15px; cursor:pointer; } #acctBtn:hover, #acctBox button:hover{ background:#3e4c60; }
+  #acct{ position:fixed; inset:0; z-index:39; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.84); padding:10px; }
+  #acctBox{ width:min(440px, 100%); max-height:100%; overflow:auto; background:var(--panel); border:3px solid #000; box-shadow:0 0 0 3px #555; padding:14px 16px; display:flex; flex-direction:column; gap:12px; font-size:14px; line-height:1.4; }
+  #acctBox h3{ margin:0; color:var(--gold); font-size:18px; } #acctBox p{ margin:0; } #acctBox small{ color:var(--muted); } #acctBox form{ display:flex; flex-direction:column; gap:10px; } #acctBox label{ display:flex; flex-direction:column; gap:4px; font-weight:bold; }
+  #acctBox input{ background:#111; color:var(--text); border:2px solid #000; box-shadow:0 0 0 1px #555; padding:10px; font-family:inherit; font-size:16px; width:100%; box-sizing:border-box; }
+  #acctBox .row2{ display:flex; gap:10px; flex-wrap:wrap; } #acctBox .row2 button{ flex:1; } #acctBox button.go{ background:#3f7a35; } #acctBox button.bad{ background:#6b2b2b; } #acctBox button:disabled{ opacity:.5; cursor:default; }
+  #acctBox .code{ background:#111; border:2px dashed var(--gold); color:var(--gold); padding:12px; font-size:20px; font-weight:bold; text-align:center; user-select:all; overflow-wrap:anywhere; } #acctMsg{ color:#ff8a8a; min-height:1.4em; }
   #introBtn{ background:#2f3a4a; color:var(--gold); border:2px solid #000; box-shadow:0 0 0 2px #555; padding:8px 16px; font-family:inherit; font-weight:bold; font-size:15px; cursor:pointer; }
   #rubyShop{ display:flex; gap:10px; align-items:stretch; justify-content:center; flex-wrap:wrap; }
   #rubyShop > div{ background:var(--panel); border:2px solid #000; box-shadow:0 0 0 2px #555; padding:8px 12px; display:flex; gap:10px; align-items:center; font-size:12px; line-height:1.35; }
@@ -183,6 +190,7 @@
 </style>
 </head>
 <body>
+<div id="acct"><div id="acctBox"></div></div>
 <div id="intro"><div id="introBox">
   <div id="introTop"><span id="introTabs"><button data-g="mob">Mobs</button><button data-g="tower">Towers</button></span><span id="introCount"></span><button id="introSkip">✕ Skip</button></div>
   <canvas id="introCv" width="640" height="280"></canvas>
@@ -196,7 +204,7 @@
     <div id="overlay"><h2 id="ovTitle"></h2><p id="ovText"></p><button class="big" id="ovBtn">Play Again</button></div>
     <div id="startScreen"><div id="startInner">
       <h2>⛏ MINE BUILD OR LOSE DEFENSE</h2>
-      <button id="introBtn">🎬 Meet the mobs &amp; towers</button>
+      <div id="startBtns"><button id="introBtn">🎬 Meet the mobs &amp; towers</button><button id="acctBtn" style="display:none"></button></div>
       <div id="rubyShop"></div>
       <div class="startCols">
         <div class="startBox">
@@ -362,7 +370,7 @@ const ENEMY_DEFS = {
   iron2: { name:'Iron Golem 2.0', hp:600000, speed:40, reward:7000, lives:15, size:84, sprite:'iron2', dps:80, boss:true, flatHp:true,
     trick:'BOSS. The upgraded model: faster than 1.0, with 600,000 HP. Leaks cost 15 hearts' },
   // phases = HP of each phase; when one is used up the next begins at full health. fixedSpeed = never sped up by difficulty or wave
-  blackgolem: { name:'Black Stone Golem', hp:600000, ruby:1, phases:[600000,700000,2000000], speed:TILE/10, fixedSpeed:true, reward:1000000000, flatReward:true, lives:100, size:116, sprite:'blackgolem', dps:150, boss:true, flatHp:true,
+  blackgolem: { name:'Black Stone Golem', hp:600000, ruby:1, phases:[600000,700000,2000000], speed:TILE/10, fixedSpeed:true, reward:5000000, flatReward:true, lives:100, size:116, sprite:'blackgolem', dps:150, boss:true, flatHp:true,
     trick:'FINAL BOSS with 3 phases: 600,000, then 700,000, then 2,000,000 HP. Crawls 1 square every 10 seconds. If it gets through, you lose' },
   // ---- the Blook: a block with five more blocks inside. inner = only comes out of another mob ----
   blook1: { name:'Obsidian Blook', hp:10000, speed:45, reward:100, lives:6, size:46, sprite:'blook1', dps:10, flatHp:true, drops:'blook2',
@@ -1188,18 +1196,50 @@ function mapThumb(map, cv){
 // localStorage can throw inside sandboxed iframes (hosted artifacts) or file:// on some browsers → fall back to memory
 const store = (() => { const mem = {}; return {
   get(k){ try { return localStorage.getItem(k); } catch (e) { return mem[k] ?? null; } },
-  set(k, v){ try { localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); } } }; })();
+  set(k, v){ try { localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); } },
+  del(k){ delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} } }; })();
 
-// ---- kept forever in this browser: rubies, god tier unlocks and the VIP pass ----
+// ---- kept forever in this browser (and online for players with an account): rubies, god tier unlocks, VIP pass, best waves ----
+// Nothing in here ever goes down: rubies = everything earned (counted per device) minus the price of what is unlocked.
+// That way the saves of two devices can always be merged. api/account.mjs follows the same rules.
 const PROFILE = {
-  get rubies(){ return Math.max(0, Math.floor(+store.get('bd_rubies') || 0)); },
-  add(n){ store.set('bd_rubies', this.rubies + n); },
-  has(k){ return !TOWER_DEFS[k].unlock || (store.get('bd_unlocks') || '').split(',').includes(k); },
-  buy(k){ const d = TOWER_DEFS[k]; if (this.has(k) || this.rubies < d.unlock) return false;
-    this.add(-d.unlock); store.set('bd_unlocks', [...(store.get('bd_unlocks') || '').split(',').filter(Boolean), k].join(',')); return true; },
+  get earned(){ try { const o = JSON.parse(store.get('bd_earned')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } },
+  get unlocks(){ return (store.get('bd_unlocks') || '').split(',').filter(k => Object.hasOwn(TOWER_DEFS, k) && TOWER_DEFS[k].unlock); },
+  get rubies(){ return Math.max(0, Object.values(this.earned).reduce((a, n) => a + (+n || 0), 0) - this.unlocks.reduce((a, k) => a + TOWER_DEFS[k].unlock, 0)); },
+  add(n){ let id = store.get('bd_dev'); if (!id) store.set('bd_dev', id = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(12)), v => (v % 36).toString(36)).join(''));
+    const e = this.earned; e[id] = (e[id] || 0) + n; store.set('bd_earned', JSON.stringify(e)); ACCT.touch(); },
+  has(k){ return !TOWER_DEFS[k].unlock || this.unlocks.includes(k); },
+  buy(k){ if (this.has(k) || this.rubies < TOWER_DEFS[k].unlock) return false; store.set('bd_unlocks', [...this.unlocks, k].join(',')); ACCT.touch(); return true; },
   get vip(){ return store.get('bd_vip') === '1'; },
-  winVip(){ if (this.vip) return; store.set('bd_vip', '1'); G.fx.push({ type:'text', text:'★ VIP PASS WON! ★', x:W/2, y:H/2 - 30, color:'#ffd23c', dur:4, t:0 }); log('You won the VIP pass! Double hearts from your next game on.', true); SFX.play('win'); }
+  winVip(){ if (this.vip) return; store.set('bd_vip', '1'); G.fx.push({ type:'text', text:'★ VIP PASS WON! ★', x:W/2, y:H/2 - 30, color:'#ffd23c', dur:4, t:0 }); log('You won the VIP pass! Double hearts from your next game on.', true); SFX.play('win'); },
+  waveDone(w){ if (w > +(store.get(bestKey()) || 0)) { store.set(bestKey(), w); ACCT.touch(); } if (w >= VIP_WAVE) this.winVip(); },
+  bestKeys(){ const r = []; for (let m = 0; m < MAPS.length; m++) for (const d in DIFFICULTIES) r.push(m + '_' + d); return r; },
+  dump(){ const best = {}; for (const k of this.bestKeys()) { const w = +(store.get('bd_best_' + k) || 0); if (w > 0) best[k] = w; } return { earned:this.earned, unlocks:this.unlocks, vip:this.vip, best }; },
+  merge(o){ const e = this.earned; for (const id in o.earned || {}) e[id] = Math.max(e[id] || 0, +o.earned[id] || 0); if (Object.keys(e).length) store.set('bd_earned', JSON.stringify(e));
+    store.set('bd_unlocks', [...new Set([...this.unlocks, ...(o.unlocks || [])])].join(',')); if (o.vip) store.set('bd_vip', '1');
+    for (const k of this.bestKeys()) { const w = +((o.best || {})[k]) || 0; if (w > +(store.get('bd_best_' + k) || 0)) store.set('bd_best_' + k, w); } },
+  clear(){ for (const k of ['bd_earned', 'bd_dev', 'bd_unlocks', 'bd_vip', 'bd_rubies', ...this.bestKeys().map(k => 'bd_best_' + k)]) store.del(k); }
 };
+// ---- player account: a name and a secret code, saved online by /api/account ----
+const ACCT = {
+  online:false, busy:false, saved:false, timer:0,
+  get me(){ try { return JSON.parse(store.get('bd_acct')); } catch (e) { return null; } },
+  async call(body){ // → the answer, or throws an Error whose message is a short code (see ACCT_ERR)
+    let r, d; try { r = await fetch('/api/account', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body), signal:AbortSignal.timeout(12000) }); d = await r.json(); } catch (e) { throw new Error('offline'); }
+    if (!r.ok) throw new Error(d.error || 'server'); return d; },
+  touch(){ if (!this.me) return; this.saved = false; clearTimeout(this.timer); this.timer = setTimeout(() => this.sync(), 1000); },
+  async sync(){ const me = this.me; if (!me) return false; while (this.busy) await new Promise(ok => setTimeout(ok, 100));
+    this.busy = true; clearTimeout(this.timer); const sent = JSON.stringify(PROFILE.dump());
+    try { const d = await this.call({ action:'sync', name:me.name, code:me.code, save:JSON.parse(sent) });
+      if (this.me && this.me.name === me.name) { const same = JSON.stringify(PROFILE.dump()) === sent, mine = PROFILE.dump(); PROFILE.merge(d.save); if (!same) this.touch();   // something changed while saving
+        this.saved = same && Object.keys(mine.earned).every(id => (d.save.earned[id] || 0) >= mine.earned[id]) && mine.unlocks.every(k => d.save.unlocks.includes(k)); } }   // the server takes only so many rubies an hour: the rest goes with a later try
+    catch (e) { this.saved = false; if (e.message === 'wrong' && this.me && this.me.name === me.name) store.del('bd_acct'); }   // deleted on another device: keep playing with the local save
+    this.busy = false; refreshAcct(); return this.saved; },
+  async start(){ try { const r = await fetch('/api/account', { signal:AbortSignal.timeout(8000) }); this.online = r.ok && (await r.json()).ok === true; } catch (e) {}
+    refreshAcct(); if (this.me) this.sync(); }
+};
+// saves from before accounts existed kept only the number of rubies left
+if (store.get('bd_earned') === null && +store.get('bd_rubies') + PROFILE.unlocks.length > 0) PROFILE.add((+store.get('bd_rubies') || 0) + PROFILE.unlocks.reduce((a, k) => a + TOWER_DEFS[k].unlock, 0));
 // anyone who already cleared the VIP wave before the pass existed gets it too
 if (!PROFILE.vip) for (let m = 0; m < MAPS.length; m++) for (const d in DIFFICULTIES) if (+store.get('bd_best_' + m + '_' + d) >= VIP_WAVE) store.set('bd_vip', '1');
 
@@ -1292,7 +1332,7 @@ function startGame(net){
   if (NET.role === 'guest' && !net) return;          // guests wait for the host's PLAY
   if (NET.role) SEL.mode = 'endless';                 // co-op is Endless only
   if (NET.role !== 'guest') { store.set('bd_mode', SEL.mode); store.set('bd_diff', SEL.diff); store.set('bd_map', SEL.map); }
-  if (IN.open) closeIntro();                          // a co-op host can press PLAY while a guest is watching the intro
+  closeAcct(); if (IN.open) closeIntro();                          // a co-op host can press PLAY while a guest is watching the intro
   buildMap(SEL.map); reset(); G.started = true;
   // one wallet per player (pid = player number - 1). Co-op players all start with the difficulty's money.
   const pids = NET.role === 'host' ? [0, ...NET.conns.map(c => c.pid)] : NET.role === 'guest' ? net.pids : [0];
@@ -1410,7 +1450,7 @@ function update(dt){
     while (G.spawnQ.length && G.spawnQ[0].time <= G.waveT) spawnEnemy(G.spawnQ.shift().t);
     if (!G.spawnQ.length && !G.enemies.length) {
       G.waveRunning = false; for (const pl of G.players) if (!pl.gone) pl.money += WAVE_BONUS(G.wave);   // every player gets the wave bonus
-      if (G.mode === 'endless') { const best = +(store.get(bestKey()) || 0); if (G.wave > best) store.set(bestKey(), G.wave); if (G.wave >= VIP_WAVE) PROFILE.winVip(); }
+      if (G.mode === 'endless') PROFILE.waveDone(G.wave);
       if (G.mode === 'campaign' && G.wave >= MAX_WAVE) { G.over = 'win'; showOverlay('YOU WIN!', 'All 10 waves cleared on ' + G.diff.name + '. The village is safe.'); SFX.play('win'); }
       else { log('Wave ' + G.wave + ' cleared! +' + WAVE_BONUS(G.wave) + ' emeralds.'); SFX.play('clear'); }
     }
@@ -1805,9 +1845,51 @@ function fitStart(){
   for (let i = 0; i < 4 && (ss.scrollWidth > ss.clientWidth || ss.scrollHeight > ss.clientHeight); i++) { z *= 0.96; inner.style.zoom = z; }   // nudge until it really fits
 }
 window.addEventListener('resize', () => { if (G && !G.started) fitStart(); });
+// ---- player account window ----
+const ACCT_ERR = { offline:'No connection. Check your internet and try again.', server:'The save server has a problem. Try again later.', off:'Online saves are not switched on yet.', taken:'That name is taken. Try another one.',
+  bad_name:'Use 3 to 16 letters, numbers, spaces, - or _.', wrong:'That name and code do not match. Check both and try again.', slow:'Too many tries. Wait 15 minutes and try again.', bad_request:'Something went wrong. Try again.' };
+function refreshAcct(){
+  const me = ACCT.me, b = $('acctBtn'); b.style.display = ACCT.online || me ? '' : 'none';
+  b.textContent = me ? '👤 ' + me.name + (ACCT.saved ? ' ✔' : ' …') : '👤 Save my progress'; b.title = me ? (ACCT.saved ? 'Saved online' : 'Not saved online yet') : 'Keep your rubies on every device';
+  if (!G.started) { refreshRubyShop(); fitStart(); }
+}
+function acctView(view, note){
+  const box = $('acctBox'), me = ACCT.me, el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const btn = (text, fn, cls) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = fn; return b; }, row = (...k) => { const d = el('div', '', 'row2'); d.append(...k); return d; };
+  const msg = el('div', note); msg.id = 'acctMsg'; msg.setAttribute('role', 'status');
+  const say = t => { msg.textContent = t; }, lock = on => box.querySelectorAll('button').forEach(b => { b.disabled = on; });
+  const field = (label, max) => { const l = el('label', label), i = el('input'); i.maxLength = max; i.autocomplete = 'off'; i.spellcheck = false; l.append(i); return [l, i]; };
+  const run = async (wait, fn) => { say(wait); lock(true); try { await fn(); } catch (e) { say(ACCT_ERR[e.message] || ACCT_ERR.server); lock(false); } };
+  const enter = d => { store.set('bd_acct', JSON.stringify({ name:d.name, code:d.code })); PROFILE.merge(d.save); ACCT.saved = false; ACCT.touch(); SFX.play('coin'); refreshAcct(); refreshShop(); };
+  box.replaceChildren(); $('acct').style.display = 'flex';
+  if (view === 'home') box.append(el('h3', '👤 Save my progress'), el('p', 'Keep your rubies, unlocked towers, VIP pass and best waves on every phone and computer. You can also play without it.'),
+    row(btn('New player', () => acctView('new'), 'go'), btn('I have a code', () => acctView('login'))), msg, btn('Close', closeAcct));
+  else if (view === 'new' || view === 'login') { const isNew = view === 'new', f = el('form'), [nl, ni] = field('Player name', 16), [cl, ci] = field('Secret code', 40), go = el('button', isNew ? 'Make my player' : 'Log in', 'go'); go.type = 'submit'; ci.placeholder = 'TIGER-482130-MOON';
+    f.append(nl); if (isNew) f.append(el('small', 'Pick a nickname, not your real name.')); else f.append(cl); f.append(msg, row(go, btn('Back', () => acctView('home'))));
+    f.onsubmit = e => { e.preventDefault(); const name = ni.value.trim(); if (!/^[A-Za-z0-9_\- ]{3,16}$/.test(name)) { say(ACCT_ERR.bad_name); return; } if (!isNew && !ci.value.trim()) { say('Type your secret code too.'); return; }
+      run(isNew ? 'Making your player…' : 'Logging in…', async () => { const d = await ACCT.call(isNew ? { action:'create', name, save:PROFILE.dump() } : { action:'sync', name, code:ci.value, save:PROFILE.dump() });
+        enter({ ...d, code:d.code || ci.value.trim().toUpperCase() }); if (!isNew) await ACCT.sync(); acctView(isNew ? 'code' : 'me', isNew ? '' : 'Welcome back!'); }); };
+    box.append(el('h3', isNew ? 'New player' : 'Log in'), f); ni.focus(); }
+  else if (me) { const code = el('div', view === 'code' ? me.code : '•••••-••••••-•••••', 'code');
+    const copy = btn('Copy code', async () => { try { await navigator.clipboard.writeText(me.code); say('Copied!'); } catch (e) { code.textContent = me.code; say('Could not copy. Write it down instead.'); } });
+    if (view === 'code') box.append(el('h3', 'Hello ' + me.name + '!'), el('p', 'This is your secret code. Write it down or take a screenshot. You need it to log in on another device, and nobody can get it back for you if it is lost.'), code, el('small', 'Do not share it: anyone with your name and code can use your player.'), msg, row(copy, btn('I saved it', closeAcct, 'go')));
+    else { let sure = '';
+      const twice = (id, warn, fn) => () => { if (sure !== id) { sure = id; say(warn); return; } fn(); };
+      const leave = () => { store.del('bd_acct'); clearTimeout(ACCT.timer); PROFILE.clear(); ACCT.saved = false; refreshAcct(); refreshShop(); showStart(); };
+      box.append(el('h3', '👤 ' + me.name), el('p', ACCT.saved ? 'Your progress is saved online.' : 'Some progress is not saved online yet. It will try again by itself.'), code, msg,
+        row(btn('Show code', () => { code.textContent = me.code; }), copy),
+        row(btn('Log out', () => run('Saving first…', async () => { if (sure !== 'out' && !(await ACCT.sync())) { sure = 'out'; lock(false); say('Could not save online. Press Log out again to leave anyway and lose the unsaved part.'); return; } leave(); acctView('home', 'Logged out.'); })),
+          btn('Delete player', twice('del', 'This deletes ' + me.name + ' and all its progress forever. Press Delete player again to do it.', () => run('Deleting…', async () => { await ACCT.call({ action:'delete', name:me.name, code:me.code }); leave(); acctView('home', 'Player deleted.'); })), 'bad')),
+        btn('Close', closeAcct)); } }
+  else acctView('home', note);
+}
+function closeAcct(){ $('acct').style.display = 'none'; }
+$('acctBtn').onclick = () => { SFX.play('click'); acctView(ACCT.me ? 'me' : 'home'); };
+window.addEventListener('keydown', e => { if ($('acct').style.display !== 'flex' || IN.open) return; e.stopImmediatePropagation(); if (e.key === 'Escape') closeAcct(); }, true);   // the game never sees keys typed here
+window.addEventListener('online', () => ACCT.sync()); setInterval(() => { if (ACCT.me && !ACCT.saved) ACCT.sync(); }, 60000);
 function refreshRubyShop(){
   const n = PROFILE.rubies;
-  $('rubyShop').innerHTML = '<div class="rubies" title="Kept forever in this browser"><b>♦ ' + n.toLocaleString('en-US') + '</b>' + (n === 1 ? 'ruby' : 'rubies') + '<small>Kill a Black Stone Golem: +1</small></div>' +
+  $('rubyShop').innerHTML = '<div class="rubies" title="Kept forever"><b>♦ ' + n.toLocaleString('en-US') + '</b>' + (n === 1 ? 'ruby' : 'rubies') + '<small>Kill a Black Stone Golem: +1</small></div>' +
     Object.keys(TOWER_DEFS).filter(k => TOWER_DEFS[k].unlock).map(k => { const d = TOWER_DEFS[k], own = PROFILE.has(k);
       return '<div><canvas width="32" height="32" data-k="' + k + '"></canvas><span><b>' + d.name + '</b><br>' + d.ability + '<br><small>' + shortNum(d.dmg[0]) + ' damage · 💎 ' + shortNum(d.cost[0]) + ' to build</small></span><button data-k="' + k + '"' + (own || n < d.unlock ? ' disabled' : '') + '>' + (own ? '✔ Unlocked' : '🔒 ♦ ' + d.unlock) + '</button></div>'; }).join('') +
     '<div class="' + (PROFILE.vip ? 'vip' : '') + '"><span class="star">★</span><span><b>VIP pass</b><br>' + (PROFILE.vip ? 'Active: double hearts' : 'Double hearts, forever') + '<br><small>' + (PROFILE.vip ? 'You cleared Endless wave ' + VIP_WAVE : 'Win it: clear wave ' + VIP_WAVE + ' in Endless') + '</small></span></div>';
@@ -2364,7 +2446,7 @@ function hostGone(){
 }
 // turn a snapshot into the same G.* objects render() already knows how to draw
 function applySnap(d){
-  if (!d.wr && d.w > 0 && !d.ov) { const best = +(store.get(bestKey()) || 0); if (d.w > best) store.set(bestKey(), d.w); if (d.w >= VIP_WAVE) PROFILE.winVip(); }   // guests keep a best score too
+  if (!d.wr && d.w > 0 && !d.ov) PROFILE.waveDone(d.w);   // guests keep a best score too
   G.time = d.tm; G.wave = d.w; G.waveRunning = !!d.wr; G.lives = d.l; if (G.speed !== d.sp) { G.speed = d.sp; $('speedBtn').textContent = 'Speed ×' + G.speed; }
   d.p.forEach((m, i) => { if (!G.players[i]) G.players[i] = { pid:i, money:0 }; G.players[i].money = Math.max(0, m); const r = (d.r && +d.r[i]) || 0; if (i === NET.me && r > (G.players[i].ruby || 0)) PROFILE.add(r - (G.players[i].ruby || 0)); G.players[i].ruby = r; G.players[i].gone = m < 0; });
   const oldE = new Map(G.enemies.map(e => [e.id, e])), oldT = new Map(G.towers.map(t => [t.id, t]));
@@ -2426,6 +2508,7 @@ window.addEventListener('beforeunload', () => { if (NET.peer) try { NET.peer.des
 
 // loop
 initSprites(); buildMap(SEL.map); reset();
+ACCT.start();
 if (!store.get('bd_intro_seen')) openIntro(0);   // first visit: show who's who before the menu
 let last = performance.now();
 function step(now){

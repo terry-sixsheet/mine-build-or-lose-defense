@@ -116,7 +116,7 @@ Set `EXTRA_TOWERS_IN_CAMPAIGN = true` in the config to use them in Campaign too.
 | **Chicken Jockey** (boss) | **10,000** | fast | 400 | 20 |
 | **Iron Golem 1.0** (boss) | **500,000** | very slow | 5,000 | 10 |
 | **Iron Golem 2.0** (boss) | **600,000** | slow, but faster than 1.0 | 7,000 | 15 |
-| **Black Stone Golem** (boss) | **600,000 + 700,000 + 2,000,000** (3 phases) | 1 square every 10 s | 1,000,000,000 | 100 |
+| **Black Stone Golem** (boss) | **600,000 + 700,000 + 2,000,000** (3 phases) | 1 square every 10 s | 5,000,000 | 100 |
 | Obsidian Blook | 10,000 | slow | 100 | 6 |
 | → Metal Blook | 1,000 | medium | 40 | 5 |
 | → Door Blook | 500 | medium | 20 | 4 |
@@ -128,7 +128,7 @@ Set `EXTRA_TOWERS_IN_CAMPAIGN = true` in the config to use them in Campaign too.
 drops them: 1 for whoever lands the killing blow (in co-op each player keeps their own). They unlock the two god tier towers for good.
 
 **VIP pass**: clear wave 50 in Endless once (any map or difficulty) and every later game starts with double hearts. Rubies can't buy it.
-In co-op one VIP doubles the shared hearts for the whole team. Clearing the browser's data erases rubies, unlocks and the pass.
+In co-op one VIP doubles the shared hearts for the whole team. Without a player account, clearing the browser's data erases rubies, unlocks and the pass.
 
 The golems and Blooks are **Endless only** and always have exactly the HP above (`flatHp`), on every difficulty and wave:
 
@@ -171,3 +171,17 @@ tile coordinates; add `cols`/`rows` for a custom grid size and `portrait:true` f
 Drop PNG files into `assets/` using the names in `assets/README.md`. The game loads them automatically and
 falls back to the built-in pixel art for any file that is missing. See `GPT_ASSET_PROMPTS.md` for ready-made
 prompts to generate the art with GPT.
+
+## Player accounts
+
+**👤 Save my progress** on the home page makes a player: a nickname plus a secret code such as `TIGER-482130-MOON`. No email or password.
+Rubies, unlocked towers, the VIP pass and best waves are saved online and shared by every device that logs in. Playing without one still works.
+
+- The server is one Vercel function, `api/account.mjs`. Saves live in an Upstash Redis database. Codes are stored only as a salted hash, so a lost code can't be recovered.
+- Limits: 60 new rubies per hour per player, 15 wrong codes per 15 minutes. The game runs in the browser, so this stops easy cheating, not all cheating.
+- If you change a tower's `unlock` price in `index.html`, change `PRICES` in `api/account.mjs` too.
+
+**Switch it on (once):** in the Vercel dashboard open the project, then **Storage** → create an **Upstash Redis** database → connect it to the project
+→ redeploy. That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Until then the button stays hidden and everything is saved in the browser only.
+
+**Test it locally:** `node scripts/dev-server.mjs` and open http://localhost:8766. It uses a pretend database that is wiped when it stops.
