@@ -1,7 +1,7 @@
 # Mine Build or Lose Defense
 
 A tiny Minecraft-style tower defense. 15 maps, 5 difficulties, a 10-wave campaign, an endless mode with
-22 towers, and online co-op for Endless (up to 10 players). No install, no build step.
+24 towers, and online co-op for Endless (up to 10 players). No install, no build step.
 
 ## Run it
 
@@ -15,7 +15,7 @@ then open http://localhost:8765/
 
 ## Start screen
 
-**🎬 Meet the mobs & towers** opens an animated intro: one short card per mob (13) and per tower (22), each showing
+**🎬 Meet the mobs & towers** opens an animated intro: one short card per mob (13) and per tower (24), each showing
 what it does in a little scene, with its stats underneath. It plays by itself the first time someone opens the game;
 after that it's a button under the title. Use Prev / Next (or ← →), Pause (or Space, or tap the picture), and Skip (or Esc).
 
@@ -34,7 +34,7 @@ after that it's a button under the title. Use Prev / Next (or ← →), Pause (o
 
 3. **Mode** – *Campaign* is the 10-wave game with the 4 core towers. *Endless* plays the same 10 waves, then keeps
    generating bigger waves forever (+12% enemy HP per wave, more of everything, extra Wardens) and unlocks the
-   18 bonus towers. Your best wave per map and difficulty is remembered.
+   20 bonus towers. Your best wave per map and difficulty is remembered.
 
 4. **Co-op (Endless only)** – one player presses **Host co-op** and gets a random 6-digit **join code**.
    Up to 9 friends (10 players in total) type that code and press **Join**. The host picks the map and difficulty and presses PLAY.
@@ -92,8 +92,10 @@ Towers show their level with coloured pips (grey → purple → gold → diamond
 | God | P | 59,999 | No attack. **Cuts the reload** of every tower in range by 199.99999 seconds (never below 0.2 s), so everything in range fires every 0.2 s. Upgrades only widen its range (3 to 5 tiles): 20,000 / 25,000 / 30,000 / 35,000. |
 | 100-Player Emerald Mine | A | 1,000,000,000 | No attack. 100 players dig **2,000 / 5,000 / 9,000 / 14,000 / 20,000 emeralds** every 5 s. Upgrades: 20,000,000 / 30,000,000 / 40,000,000 / 50,000,000. |
 | God Sniper | S | 200,000 | Shoots the toughest mob anywhere for 100,000 / 250,000 / 500,000 / 1,000,000 / **infinite** damage, 200 s reload. Holds its shot for mobs with 1,000+ HP. A boss with phases loses one phase per shot. Upgrades: 100,000 / 150,000 / 200,000 / 250,000. |
+| Herobrine | D | 10,000,000 | **God tier: unlock for ♦ 10.** Lightning Storm every 10 s: hits the 5 / 6 / 7 / 8 / 10 toughest mobs anywhere for 2M / 3M / 4M / 6M / 10M each. Upgrades: 5M / 10M / 15M / 20M. |
+| Wither Storm | G | 25,000,000 | **God tier: unlock for ♦ 25.** World Devourer every 15 s: hits every mob on the map for 5M / 7.5M / 10M / 15M / 25M each. Upgrades: 15M / 20M / 30M / 40M. |
 
-Each rank's Lv1 is as strong as the rank below at Lv3. A tower only simulates up to 81 soldiers (`SIM_SOLDIERS`); when
+God does not speed up the god tier towers. Each rank's Lv1 is as strong as the rank below at Lv3. A tower only simulates up to 81 soldiers (`SIM_SOLDIERS`); when
 it commands more, each soldier you see stands for several (the tower's info panel says how many), with damage and HP
 multiplied to match, so a 111,537-soldier army doesn't freeze the game.
 
@@ -114,7 +116,7 @@ Set `EXTRA_TOWERS_IN_CAMPAIGN = true` in the config to use them in Campaign too.
 | **Chicken Jockey** (boss) | **10,000** | fast | 400 | 20 |
 | **Iron Golem 1.0** (boss) | **500,000** | very slow | 5,000 | 10 |
 | **Iron Golem 2.0** (boss) | **600,000** | slow, but faster than 1.0 | 7,000 | 15 |
-| **Black Stone Golem** (boss) | **600,000 + 700,000 + 2,000,000** (3 phases) | 1 square every 10 s | 40,000 | 100 |
+| **Black Stone Golem** (boss) | **600,000 + 700,000 + 2,000,000** (3 phases) | 1 square every 10 s | 1,000,000,000 | 100 |
 | Obsidian Blook | 10,000 | slow | 100 | 6 |
 | → Metal Blook | 1,000 | medium | 40 | 5 |
 | → Door Blook | 500 | medium | 20 | 4 |
@@ -122,8 +124,11 @@ Set `EXTRA_TOWERS_IN_CAMPAIGN = true` in the config to use them in Campaign too.
 | → Cow Blook | 200 | medium | 10 | 2 |
 | → Red Blook | 30 | fast | 5 | 1 |
 
-**Rubies (♦)** are a second currency. Bosses drop them for whoever lands the killing blow: Baby Zombie 1, Chicken Jockey 1,
-Iron Golem 1.0 5, Iron Golem 2.0 6, Black Stone Golem 25. They start at 0 each game, and there is nothing to buy with them yet.
+**Rubies (♦)** are permanent. They are saved in the browser, shown on the home page and never spent inside a game. Only the Black Stone Golem
+drops them: 1 for whoever lands the killing blow (in co-op each player keeps their own). They unlock the two god tier towers for good.
+
+**VIP pass**: clear wave 50 in Endless once (any map or difficulty) and every later game starts with double hearts. Rubies can't buy it.
+In co-op one VIP doubles the shared hearts for the whole team. Clearing the browser's data erases rubies, unlocks and the pass.
 
 The golems and Blooks are **Endless only** and always have exactly the HP above (`flatHp`), on every difficulty and wave:
 

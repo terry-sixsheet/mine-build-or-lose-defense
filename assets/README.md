@@ -41,6 +41,8 @@ so you can add them one at a time.
 | `tower_wither.png` | Wither Skull (black skull) |
 | `tower_enderman.png` | Enderman (tall black figure, purple eyes) |
 | `tower_sniper.png` | Sniper rifle on a tripod |
+| `tower_herobrine.png` | Herobrine |
+| `tower_witherstorm.png` | Wither Storm |
 | `tower_godsniper.png` | God Sniper (white and gold rifle) |
 | `tower_mine100.png` | 100-Player Emerald Mine |
 | `tower_cmd4.png` | 4th in Command (General in a red coat) |

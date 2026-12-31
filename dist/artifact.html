@@ -15,7 +15,7 @@
   h1{ font-size:15px; margin:0; letter-spacing:1px; line-height:1.25; text-shadow:2px 2px 0 #000; color:var(--accent); }
   .sub{ font-size:11px; color:var(--muted); margin-top:-6px; }
   .stats{ display:flex; flex-wrap:wrap; gap:2px 8px; justify-content:space-between; background:var(--panel2); border:2px solid #000; padding:8px; font-weight:bold; font-size:14px; }
-  .stats .money{ color:var(--accent);} .stats .ruby{ color:#ff6fa5;} .stats .lives{ color:var(--red);} .stats .wave{ color:var(--gold);}
+  .stats .money{ color:var(--accent);} .stats .lives{ color:var(--red);} .stats .wave{ color:var(--gold);}
   .shop{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .shopBtn{ background:#3a3a3a; border:2px solid #000; box-shadow:inset -2px -2px 0 #222, inset 2px 2px 0 #555; color:var(--text); padding:6px 4px; cursor:pointer; text-align:left; font-family:inherit; display:flex; gap:5px; align-items:center; }
   .shopBtn:hover{ background:#474747; }
@@ -95,6 +95,12 @@
   .touchOnly{ display:none; }
   /* intro: animated "meet the mobs & towers" cards */
   #introBtn{ background:#2f3a4a; color:var(--gold); border:2px solid #000; box-shadow:0 0 0 2px #555; padding:8px 16px; font-family:inherit; font-weight:bold; font-size:15px; cursor:pointer; }
+  #rubyShop{ display:flex; gap:10px; align-items:stretch; justify-content:center; flex-wrap:wrap; }
+  #rubyShop > div{ background:var(--panel); border:2px solid #000; box-shadow:0 0 0 2px #555; padding:8px 12px; display:flex; gap:10px; align-items:center; font-size:12px; line-height:1.35; }
+  #rubyShop .rubies{ flex-direction:column; justify-content:center; gap:0; color:#ff6fa5; } #rubyShop .rubies b{ font-size:22px; }
+  #rubyShop canvas{ width:44px; height:44px; background:#222; border:1px solid #000; flex:none; } #rubyShop small{ color:var(--muted); }
+  #rubyShop .star{ font-size:30px; color:#666; } #rubyShop .vip .star{ color:var(--gold); }
+  #rubyShop button{ background:#8a2850; color:#fff; border:2px solid #000; padding:8px 10px; font-family:inherit; font-weight:bold; font-size:13px; cursor:pointer; white-space:nowrap; } #rubyShop button:disabled{ background:#333; color:#999; cursor:default; }
   #introBtn:hover{ background:#3e4c60; }
   #intro{ position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.84); padding:10px; }
   #introBox{ width:min(760px, 100%); max-height:100%; overflow:auto; background:var(--panel); border:3px solid #000; box-shadow:0 0 0 3px #555; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
@@ -133,6 +139,7 @@
     #startInner{ width:100%; }
     .startCols{ width:100%; flex-direction:column; gap:12px; flex-wrap:nowrap; }
     .startBox{ min-width:0; max-width:none; width:100%; padding:10px 12px; }
+    #rubyShop{ width:100%; } #rubyShop > div{ flex:1 1 240px; } #rubyShop > div > span:nth-child(2){ flex:1; }
     #mapGrid{ grid-template-columns:repeat(3, 1fr); }
     .mapBtn canvas{ width:100%; height:auto; }
     .mapBtn.portrait canvas{ width:auto; height:80px; max-width:100%; }
@@ -183,6 +190,7 @@
     <div id="startScreen"><div id="startInner">
       <h2>⛏ MINE BUILD OR LOSE DEFENSE</h2>
       <button id="introBtn">🎬 Meet the mobs &amp; towers</button>
+      <div id="rubyShop"></div>
       <div class="startCols">
         <div class="startBox">
           <h3>1 · Map</h3>
@@ -193,7 +201,7 @@
           <h3>2 · Difficulty</h3>
           <table id="diffTable"><thead><tr><th></th><th>HP</th><th>Speed</th><th>Reward</th><th>💎 start</th><th>♥</th></tr></thead><tbody></tbody></table>
           <h3>3 · Mode</h3>
-          <div class="modes"><button id="modeCampaign">Campaign<br><small>10 waves · 4 towers</small></button><button id="modeEndless">Endless<br><small>∞ waves · 22 towers</small></button></div>
+          <div class="modes"><button id="modeCampaign">Campaign<br><small>10 waves · 4 towers</small></button><button id="modeEndless">Endless<br><small>∞ waves · 24 towers</small></button></div>
           <div id="bestLbl" class="hint"></div>
           <div id="coopBox">
             <h3>4 · Co-op (Endless)</h3>
@@ -211,7 +219,7 @@
     <h1>⛏ MINE BUILD OR LOSE DEFENSE</h1>
     <div class="sub">15 maps · 5 difficulties · campaign, endless & co-op</div>
     <div id="panelTop">
-      <div class="stats"><span class="money" id="money" title="Emeralds"></span><span class="ruby" id="ruby" title="Rubies: dropped by bosses"></span><span class="lives" id="lives"></span><span class="wave" id="waveLbl"></span></div>
+      <div class="stats"><span class="money" id="money" title="Emeralds"></span><span class="lives" id="lives"></span><span class="wave" id="waveLbl"></span></div>
       <div id="coopInfo"></div>
       <button class="big" id="startBtn">▶ Start Wave 1</button>
       <div class="ctrls">
@@ -244,7 +252,7 @@ const WAVE_BONUS = w => 25 + w * 5;
 const MAX_LEVEL = 5;
 const LEVEL_ACCENT = ['#b9b9b9', '#b04cf0', '#ffd23c', '#4deeea', '#ff5a5a'];   // Lv1 iron, Lv2 purple, Lv3 gold, Lv4 diamond, Lv5 ruby (tints the built-in art)
 const ORBIT_SPEED = 1.3;          // radians/sec, how fast soldiers circle the General when idle
-const EXTRA_TOWERS_IN_CAMPAIGN = false;   // the 18 bonus towers are Endless-only unless you flip this
+const EXTRA_TOWERS_IN_CAMPAIGN = false;   // the 20 bonus towers are Endless-only unless you flip this
 // Co-op (Endless only): up to MAX_PLAYERS join with a 6-digit code. Each player has their own emeralds;
 // kill rewards go to the player whose tower landed the killing blow, wave bonuses go to everyone, hearts are shared.
 const MAX_PLAYERS = 10;
@@ -255,6 +263,7 @@ const SIM_SOLDIERS = 81;
 const MIN_COOLDOWN = 0.2;         // the God tower can never push a reload below this (seconds)
 
 // Difficulty chart. hp/speed/reward multiply every enemy; money/lives are the starting values.
+const VIP_WAVE = 50;               // clear this Endless wave once to win the VIP pass (double hearts, forever)
 const DIFFICULTIES = {
   easy:      { name:'Easy',      hp:0.8, speed:0.9,  reward:1.3, money:250, lives:15, color:'#55c35a' },
   normal:    { name:'Normal',    hp:1.0, speed:1.0,  reward:1.0, money:150, lives:10, color:'#5fe3ff' },
@@ -336,17 +345,17 @@ const ENEMY_DEFS = {
     trick:'Heals mobs around her every 2 s', heal:{ radius:1.5, amount:6, every:2 } },
   ravager:  { name:'Ravager',  hp:350, speed:35, reward:60, lives:3, size:60, sprite:'ravager',  dps:15,
     trick:'Unstoppable: immune to slow, stun and teleport', unstoppable:true },
-  baby:     { name:'Baby Zombie', hp:10000, ruby:1, speed:130, reward:500, lives:10, size:30, sprite:'baby', dps:8,
+  baby:     { name:'Baby Zombie', hp:10000, speed:130, reward:500, lives:10, size:30, sprite:'baby', dps:8,
     trick:'THE BOSS. Tiny, as fast as a spider, 10,000 HP. Leaks cost 10 hearts', boss:true },
-  jockey:   { name:'Chicken Jockey', hp:10000, ruby:1, speed:95, reward:400, lives:20, size:46, sprite:'jockey', dps:8,
+  jockey:   { name:'Chicken Jockey', hp:10000, speed:95, reward:400, lives:20, size:46, sprite:'jockey', dps:8,
     trick:'BOSS. A Baby Zombie riding a chicken. Kill the 10,000 HP chicken and the Baby Zombie jumps off and keeps running. Leaks cost 20 hearts', boss:true, drops:'baby', dropText:'THE BABY ZOMBIE JUMPS OFF!' },
   // ---- golems (Endless). flatHp = exactly this HP on every difficulty and wave ----
-  iron1: { name:'Iron Golem 1.0', hp:500000, ruby:5, speed:26, reward:5000, lives:10, size:88, sprite:'iron1', dps:60, boss:true, flatHp:true,
+  iron1: { name:'Iron Golem 1.0', hp:500000, speed:26, reward:5000, lives:10, size:88, sprite:'iron1', dps:60, boss:true, flatHp:true,
     trick:'BOSS. Slow, with 500,000 HP. Leaks cost 10 hearts' },
-  iron2: { name:'Iron Golem 2.0', hp:600000, ruby:6, speed:40, reward:7000, lives:15, size:84, sprite:'iron2', dps:80, boss:true, flatHp:true,
+  iron2: { name:'Iron Golem 2.0', hp:600000, speed:40, reward:7000, lives:15, size:84, sprite:'iron2', dps:80, boss:true, flatHp:true,
     trick:'BOSS. The upgraded model: faster than 1.0, with 600,000 HP. Leaks cost 15 hearts' },
   // phases = HP of each phase; when one is used up the next begins at full health. fixedSpeed = never sped up by difficulty or wave
-  blackgolem: { name:'Black Stone Golem', hp:600000, ruby:25, phases:[600000,700000,2000000], speed:TILE/10, fixedSpeed:true, reward:40000, lives:100, size:116, sprite:'blackgolem', dps:150, boss:true, flatHp:true,
+  blackgolem: { name:'Black Stone Golem', hp:600000, ruby:1, phases:[600000,700000,2000000], speed:TILE/10, fixedSpeed:true, reward:1000000000, flatReward:true, lives:100, size:116, sprite:'blackgolem', dps:150, boss:true, flatHp:true,
     trick:'FINAL BOSS with 3 phases: 600,000, then 700,000, then 2,000,000 HP. Crawls 1 square every 10 seconds. If it gets through, you lose' },
   // ---- the Blook: a block with five more blocks inside. inner = only comes out of another mob ----
   blook1: { name:'Obsidian Blook', hp:10000, speed:45, reward:100, lives:6, size:46, sprite:'blook1', dps:10, flatHp:true, drops:'blook2',
@@ -379,7 +388,7 @@ const TOWER_DEFS = {
     desc:'A crowned player who summons soldiers. They orbit the General and charge any enemy that comes near. Fallen soldiers respawn.',
     cost:[120,110,160,230,320], range:[3.0,3.5,4.0,4.5,5.0], soldiers:[1,5,9,13,17], orbitRadius:[30,36,44,52,60], soldierHp:[20,28,36,46,58], soldierDmg:[2,3,4,6,8], respawn:[6,5,4,3.5,3] },
 
-  // ---- 18 bonus towers (Endless mode) ----
+  // ---- 20 bonus towers (Endless mode) ----
   snow: { name:'Snow Golem', key:'5', sprite:'tower_snow', extra:true,
     desc:'Throws snowballs that SLOW enemies to half speed for a moment.',
     cost:[70,60,90,130,180], range:[3,3.5,4,4.5,5], cooldown:[1.2,1.0,0.8,0.65,0.5], dmg:[1,2,4,7,11], slowDur:[1.5,2,2.5,3,3.5] },
@@ -438,8 +447,16 @@ const TOWER_DEFS = {
   godsniper: { name:'God Sniper', key:'S', sprite:'tower_godsniper', extra:true, snipe:true, minHp:1000,
     desc:'Shoots the toughest mob ANYWHERE on the map. INFINITE damage at Lv5, but a 200 s reload, so it saves its shot for mobs with 1,000+ HP. A boss with phases loses one phase per shot.',
     cost:[200000,100000,150000,200000,250000], range:[100000000,100000000,100000000,100000000,100000000], cooldown:[200,200,200,200,200], dmg:[100000,250000,500000,1000000,Infinity] },
+  // ---- god tier: unlocked for good with rubies on the home page (unlock = price in rubies), then built with emeralds. God does not speed them up ----
+  herobrine: { name:'Herobrine', key:'D', sprite:'tower_herobrine', extra:true, unlock:10, ability:'Lightning Storm',
+    desc:'GOD TIER. Lightning Storm: every 10 s, lightning hits the 5 / 6 / 7 / 8 / 10 toughest mobs anywhere on the map for 2,000,000+ damage each.',
+    cost:[10000000,5000000,10000000,15000000,20000000], range:[100000000,100000000,100000000,100000000,100000000], cooldown:[10,10,10,10,10], targets:[5,6,7,8,10], dmg:[2000000,3000000,4000000,6000000,10000000] },
+  witherstorm: { name:'Wither Storm', key:'G', sprite:'tower_witherstorm', extra:true, unlock:25, ability:'World Devourer',
+    desc:'GOD TIER. World Devourer: every 15 s it bites EVERY mob on the map at once for 5,000,000+ damage each.',
+    cost:[25000000,15000000,20000000,30000000,40000000], range:[100000000,100000000,100000000,100000000,100000000], cooldown:[15,15,15,15,15], targets:[Infinity,Infinity,Infinity,Infinity,Infinity], dmg:[5000000,7500000,10000000,15000000,25000000] },
 };
 const shortNum = n => n >= 1e9 ? n/1e9 + 'B' : n >= 1e6 ? n/1e6 + 'M' : n.toLocaleString('en-US');   // shop buttons are narrow
+const shortMoney = n => { const cut = (d, u) => (Math.floor(n / d * 100) / 100).toLocaleString('en-US') + u; return n >= 1e9 ? cut(1e9, 'B') : n >= 1e7 ? cut(1e6, 'M') : String(Math.floor(n)); };   // rounds down: never shows more than you have
 const fmtNum = n => n === Infinity ? '∞' : n.toLocaleString('en-US');
 const ORDINAL = { 1:'1st', 2:'2nd', 3:'3rd', 4:'4th' };
 const isArmy = t => !!(t.def.soldiers || t.def.rank);
@@ -1003,6 +1020,15 @@ PIX.blook6 = blookArt('R', () => {});
 // 100-Player Emerald Mine: a stone block with a dark way in
 PIX.tower_mine100 = pixArt(32, p => { p.box(2, 5, 28, 21, 'S', 's'); for (const [x, y] of [[5, 8], [24, 8], [5, 20], [25, 19], [14, 7]]) { p.rect(x, y, 3, 3, 'E'); p.dot(x + 1, y - 1, 'E'); p.dot(x + 1, y + 3, 'E'); p.dot(x + 1, y + 1, 'W'); }
   p.oval(15.5, 18, 7.6, 8, 'n'); p.oval(15.5, 18.5, 6, 6.6, 'K'); p.rect(2, 26, 28, 3, 'A'); p.outline('K'); });
+// Herobrine: a miner with blank glowing eyes, calling lightning down with both hands
+PIX.tower_herobrine = pixArt(32, p => { p.rect(11, 3, 10, 9, 'F'); p.rect(11, 2, 10, 3, 'n'); p.rect(11, 5, 1, 2, 'n'); p.rect(20, 5, 1, 2, 'n'); p.rect(12, 7, 3, 2, 'W'); p.rect(17, 7, 3, 2, 'W'); p.rect(14, 10, 4, 1, 'n');
+  p.rect(11, 12, 10, 8, 'T'); p.rect(11, 20, 4, 7, 'b'); p.rect(17, 20, 4, 7, 'b'); p.rect(15, 20, 2, 3, 'b'); p.rect(7, 12, 4, 3, 'T'); p.rect(21, 12, 4, 3, 'T'); p.rect(6, 6, 3, 7, 'F'); p.rect(23, 6, 3, 7, 'F');
+  for (const [x, d] of [[7, -1], [24, 1]]) { p.line(x, 5, x + d*3, 3, 'C', 2); p.line(x + d*3, 3, x + d, 1, 'W'); } p.rect(6, 28, 20, 2, 'A'); p.outline('K'); });
+// Wither Storm: a dark mass with one huge purple eye, a toothy maw and hanging tentacles
+PIX.tower_witherstorm = pixArt(32, p => { for (const [x, y, u, v] of [[8, 17, 3, 25], [12, 19, 10, 27], [16, 20, 16, 27], [20, 19, 22, 27], [24, 17, 29, 25]]) p.line(x, y, u, v, 'q', 3);
+  p.oval(16, 11, 13, 9.5, 'g'); p.oval(7, 9, 5, 5, 'g'); p.oval(25, 9, 5, 5, 'g'); for (const [x, y] of [[6, 7], [10, 4], [22, 4], [26, 8], [5, 12], [26, 13]]) p.rect(x, y, 2, 2, 'u');
+  p.oval(16, 8.5, 5, 4, 'p'); p.oval(16, 8.5, 3.6, 2.8, 'V'); p.rect(15, 7, 3, 4, 'W'); p.rect(9, 14, 15, 4, 'K'); for (let x = 9; x < 24; x += 3) { p.rect(x, 14, 1, 2, 'W'); p.rect(x + 1, 17, 1, 1, 'W'); }
+  p.rect(6, 28, 20, 2, 'A'); p.outline('p'); });
 // God Sniper: a shooter lying behind a long scoped rifle on a bipod
 PIX.tower_godsniper = pixArt(32, p => { p.line(6, 17, 2, 27, 'b', 3); p.line(7, 17, 9, 27, 'b', 3); p.line(7, 13, 7, 19, 'W', 5); p.oval(7, 8, 3.4, 3.4, 'F'); p.rect(4, 4, 7, 2, 'Y');
   p.line(8, 14, 15, 15, 'F', 2); p.rect(9, 12, 7, 3, 'W'); p.rect(14, 11, 17, 2, 'Y'); p.rect(29, 10, 2, 4, 'W'); p.rect(13, 7, 8, 2, 'k'); p.rect(20, 7, 1, 2, 'R'); p.rect(14, 9, 1, 2, 'k'); p.rect(19, 9, 1, 2, 'k');
@@ -1157,6 +1183,19 @@ const store = (() => { const mem = {}; return {
   get(k){ try { return localStorage.getItem(k); } catch (e) { return mem[k] ?? null; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); } } }; })();
 
+// ---- kept forever in this browser: rubies, god tier unlocks and the VIP pass ----
+const PROFILE = {
+  get rubies(){ return Math.max(0, Math.floor(+store.get('bd_rubies') || 0)); },
+  add(n){ store.set('bd_rubies', this.rubies + n); },
+  has(k){ return !TOWER_DEFS[k].unlock || (store.get('bd_unlocks') || '').split(',').includes(k); },
+  buy(k){ const d = TOWER_DEFS[k]; if (this.has(k) || this.rubies < d.unlock) return false;
+    this.add(-d.unlock); store.set('bd_unlocks', [...(store.get('bd_unlocks') || '').split(',').filter(Boolean), k].join(',')); return true; },
+  get vip(){ return store.get('bd_vip') === '1'; },
+  winVip(){ if (this.vip) return; store.set('bd_vip', '1'); G.fx.push({ type:'text', text:'★ VIP PASS WON! ★', x:W/2, y:H/2 - 30, color:'#ffd23c', dur:4, t:0 }); log('You won the VIP pass! Double hearts from your next game on.', true); SFX.play('win'); }
+};
+// anyone who already cleared the VIP wave before the pass existed gets it too
+if (!PROFILE.vip) for (let m = 0; m < MAPS.length; m++) for (const d in DIFFICULTIES) if (+store.get('bd_best_' + m + '_' + d) >= VIP_WAVE) store.set('bd_vip', '1');
+
 // ----------------------------------------------------------------- SOUND --
 // Procedural chip-tune style SFX via Web Audio. No audio files. SFX.play('name').
 const SFX = (() => {
@@ -1236,7 +1275,7 @@ const SEL = { mode: store.get('bd_mode') || 'campaign', diff: store.get('bd_diff
 if (!DIFFICULTIES[SEL.diff]) SEL.diff = 'normal'; if (!MAPS[SEL.map]) SEL.map = 0;
 function reset(){
   const diff = DIFFICULTIES[SEL.diff];
-  G = { mode:SEL.mode, diff, started:false, players:[{ pid:0, money:diff.money, ruby:0 }], coop:false, lives:diff.lives, wave:0, waveRunning:false, spawnQ:[], waveT:0, time:0,
+  G = { mode:SEL.mode, diff, started:false, players:[{ pid:0, money:diff.money }], coop:false, lives:diff.lives, wave:0, waveRunning:false, spawnQ:[], waveT:0, time:0,
         enemies:[], towers:[], lures:[], arrows:[], soldiers:[], fx:[],
         shopSel:null, towerSel:null, hover:null, touchTile:null, speed:1, over:null, uid:1 };
   document.getElementById('overlay').style.display = 'none'; $('speedBtn').textContent = 'Speed ×1';
@@ -1250,15 +1289,15 @@ function startGame(net){
   buildMap(SEL.map); reset(); G.started = true;
   // one wallet per player (pid = player number - 1). Co-op players all start with the difficulty's money.
   const pids = NET.role === 'host' ? [0, ...NET.conns.map(c => c.pid)] : NET.role === 'guest' ? net.pids : [0];
-  G.players = []; for (const pid of pids) G.players[pid] = { pid, money:G.diff.money, ruby:0 };
-  for (let i = 0; i < G.players.length; i++) if (!G.players[i]) G.players[i] = { pid:i, money:0, ruby:0, gone:true };
+  G.players = []; for (const pid of pids) G.players[pid] = { pid, money:G.diff.money };
+  for (let i = 0; i < G.players.length; i++) if (!G.players[i]) G.players[i] = { pid:i, money:0, gone:true };
   G.coop = !!NET.role;
+  if (PROFILE.vip || (NET.role === 'host' && NET.conns.some(c => c.vip)) || (net && net.vip)) { G.vip = true; G.lives = G.diff.lives * 2; }   // hearts are shared: one VIP doubles them for the team
   document.getElementById('startScreen').style.display = 'none';
   document.querySelector('.sub').textContent = MAPS[SEL.map].name + ' · ' + G.diff.name + ' · ' + (G.mode === 'endless' ? 'Endless' : 'Campaign') + (G.coop ? ' · Co-op ' + pids.length + 'P' : '');
   refreshShop(); renderInfo(true); refreshCoopUI(); SFX.play('start');
-  if (NET.role === 'host') { NET.fxOut = []; NET.sfx.clear(); NET.logOut = null; broadcast({ t:'start', map:SEL.map, diff:SEL.diff, pids }); }
+  if (NET.role === 'host') { NET.fxOut = []; NET.sfx.clear(); NET.logOut = null; broadcast({ t:'start', map:SEL.map, diff:SEL.diff, pids, vip:!!G.vip }); }
 }
-const myRuby = () => (G.players[NET.me] || G.players[0]).ruby;   // rubies: dropped by bosses, nothing to buy with them yet
 const myMoney = () => (G.players[NET.me] || G.players[0]).money;
 let HIT_BY = 0;   // player whose tower is dealing damage right now: gets the kill reward
 const dist = (a, b) => Math.hypot(a.x-b.x, a.y-b.y);
@@ -1277,7 +1316,7 @@ function startWave(){
 }
 function spawnEnemy(type, atDist){
   const d = ENEMY_DEFS[type], hp = d.flatHp ? d.hp : Math.round(d.hp * G.diff.hp * (d.boss ? 1 : ENDLESS_HP(G.wave)) * 10) / 10;   // bosses keep their flat HP
-  G.enemies.push({ id:G.uid++, type, def:d, hp, maxHp:hp, dist:0, speed:d.fixedSpeed ? d.speed : d.speed * G.diff.speed * ENDLESS_SPEED(G.wave), reward:Math.max(1, Math.round(d.reward * G.diff.reward)),
+  G.enemies.push({ id:G.uid++, type, def:d, hp, maxHp:hp, dist:0, speed:d.fixedSpeed ? d.speed : d.speed * G.diff.speed * ENDLESS_SPEED(G.wave), reward:d.flatReward ? d.reward : Math.max(1, Math.round(d.reward * G.diff.reward)),
     x:PTS[0].x, y:PTS[0].y, flip:false, dead:false, wob:Math.random()*6, slowT:0, poisonT:0, poisonDps:0, poisonBy:0, stunT:0, burnT:0, timer:Math.random() });
   if (atDist) { const e = G.enemies[G.enemies.length-1], p = posAt(atDist); e.dist = atDist; e.x = p.x; e.y = p.y; }
   if (d.boss) { fx({ type:'text', text:'☠ ' + d.name.toUpperCase() + ' ☠', x:W/2, y:H/2, color:'#ff5050', dur:2.5 }); SFX.play('boss'); }
@@ -1289,8 +1328,9 @@ function damageEnemy(e, amt, quiet){
     e.hp = e.maxHp = next; fx({ type:'text', text:'PHASE ' + (phaseOf(e) + 1) + '!', x:W/2, y:H/2, color:'#ff7a3c', dur:2.5 });
     fx({ type:'burst', x:e.x, y:e.y, n:16, sp:140, color:'#ff5a1f', dur:0.8 }); fx({ type:'ring', x:e.x, y:e.y, r0:10, r1:120, color:'#ff5a1f', dur:0.8 }); SFX.play('boss'); return; }
   if (e.hp <= 0) { e.dead = true; const killer = (G.players[HIT_BY] && !G.players[HIT_BY].gone) ? HIT_BY : 0; G.players[killer].money += e.reward;
-    if (e.def.ruby) { G.players[killer].ruby += e.def.ruby; fx({ type:'text', text:'+' + e.def.ruby + ' ♦', x:e.x, y:e.y-38, color:'#ff6fa5', dur:1.5 }); }
-    fx({ type:'text', text:'+'+e.reward, x:e.x, y:e.y-20, color:G.coop ? PLAYER_COLORS[killer] : '#7CFC8A' }); SFX.play(e.type === 'warden' || e.type === 'ravager' || e.def.boss ? 'killBig' : 'kill');
+    if (e.def.ruby) { G.players[killer].ruby = (G.players[killer].ruby || 0) + e.def.ruby; if (killer === NET.me) PROFILE.add(e.def.ruby);   // a guest saves theirs in applySnap
+      fx({ type:'text', text:'+' + e.def.ruby + ' RUBY ♦', x:e.x, y:e.y-38, color:'#ff6fa5', dur:2.5 }); }
+    fx({ type:'text', text:'+' + e.reward.toLocaleString('en-US'), x:e.x, y:e.y-20, color:G.coop ? PLAYER_COLORS[killer] : '#7CFC8A' }); SFX.play(e.type === 'warden' || e.type === 'ravager' || e.def.boss ? 'killBig' : 'kill');
     if (e.def.drops) { // jockey → baby, Blook → the next Blook inside: it appears right there and keeps going
       spawnEnemy(e.def.drops, e.dist); if (e.def.dropText) fx({ type:'text', text:e.def.dropText, x:W/2, y:H/2 + 30, color:'#ffd23c', dur:2.5 });
       fx({ type:'burst', x:e.x, y:e.y, n:14, sp:90, color:'#ffffff', dur:0.7 }); if (e.def.boss) SFX.play('killBig'); }
@@ -1326,8 +1366,10 @@ function explode(l, final){
 }
 
 // pid = which player is acting (0 in single player). Only that player's emeralds are spent.
+const LOCKED_MSG = 'Locked. Unlock this tower with rubies on the home page.';
 function placeTower(type, c, r, pid = NET.me){
   const def = Object.hasOwn(TOWER_DEFS, type) && TOWER_DEFS[type], pl = G.players[pid]; if (!def || !Number.isInteger(c) || !Number.isInteger(r) || !pl || (def.extra && !extrasAllowed())) return false;
+  if (pid === NET.me && !PROFILE.has(type)) { log(LOCKED_MSG, true); SFX.play('deny'); return false; }   // a guest's own browser checks a guest's unlocks (see act)
   const cost = def.cost[0];
   if (c < 0 || c >= COLS || r < 0 || r >= ROWS || PATH.has(c+','+r) || towerAt(c, r)) return false;
   if (pl.money < cost) { if (pid === NET.me) { log('Not enough emeralds!', true); SFX.play('deny'); } return false; }
@@ -1361,7 +1403,7 @@ function update(dt){
     while (G.spawnQ.length && G.spawnQ[0].time <= G.waveT) spawnEnemy(G.spawnQ.shift().t);
     if (!G.spawnQ.length && !G.enemies.length) {
       G.waveRunning = false; for (const pl of G.players) if (!pl.gone) pl.money += WAVE_BONUS(G.wave);   // every player gets the wave bonus
-      if (G.mode === 'endless') { const best = +(store.get(bestKey()) || 0); if (G.wave > best) store.set(bestKey(), G.wave); }
+      if (G.mode === 'endless') { const best = +(store.get(bestKey()) || 0); if (G.wave > best) store.set(bestKey(), G.wave); if (G.wave >= VIP_WAVE) PROFILE.winVip(); }
       if (G.mode === 'campaign' && G.wave >= MAX_WAVE) { G.over = 'win'; showOverlay('YOU WIN!', 'All 10 waves cleared on ' + G.diff.name + '. The village is safe.'); SFX.play('win'); }
       else { log('Wave ' + G.wave + ' cleared! +' + WAVE_BONUS(G.wave) + ' emeralds.'); SFX.play('clear'); }
     }
@@ -1391,7 +1433,7 @@ function update(dt){
   for (const b of G.towers) if (b.type === 'beacon') { const R = stat(b,'range') * TILE, v = stat(b,'buff'); for (const t of G.towers) if (t !== b && t.type !== 'beacon' && dist(t, b) <= R) t.buff = Math.max(t.buff, v); }
   // God tower: shorter reload for every tower with a cooldown in range (strongest God wins)
   for (const t of G.towers) t.haste = 0;
-  for (const g of G.towers) if (g.type === 'god') { const R = stat(g,'range') * TILE, v = stat(g,'haste'); for (const t of G.towers) if (t !== g && t.def.cooldown && dist(t, g) <= R) t.haste = Math.max(t.haste, v); }
+  for (const g of G.towers) if (g.type === 'god') { const R = stat(g,'range') * TILE, v = stat(g,'haste'); for (const t of G.towers) if (t !== g && t.def.cooldown && !t.def.unlock && dist(t, g) <= R) t.haste = Math.max(t.haste, v); }
   // towers
   for (const t of G.towers) {
     HIT_BY = t.owner || 0; const nArrows = G.arrows.length;
@@ -1449,6 +1491,17 @@ function update(dt){
         fx({ type:'line', x:t.x + 20, y:t.y - 10, x2:best.x, y2:best.y, color:'#fff2a0', dur:0.25 }); fx({ type:'ring', x:best.x, y:best.y, r0:4, r1:22, color:'#fff2a0', dur:0.3 });
         fx({ type:'text', text:'-' + fmtNum(Math.round(dmg)), x:best.x, y:best.y - 26, color:'#fff2a0' });
         damageEnemy(best, dmg); t.cd = cdOf(t); t.swing = 0.2; SFX.play('snipe'); }
+    } else if (t.def.ability) {   // god tier: hits the toughest mobs on the whole map at the same moment
+      const hits = t.cd <= 0 ? G.enemies.filter(e => !e.dead).sort((a, b) => b.hp - a.hp).slice(0, stat(t,'targets')) : [];
+      if (hits.length) { const dmg = dmgOf(t, stat(t,'dmg')), storm = t.type === 'witherstorm', col = storm ? '#c060ff' : '#bfe8ff';
+        fx({ type:'text', text:t.def.ability.toUpperCase() + '!', x:t.x, y:t.y - 30, color:col, dur:1.5 });
+        if (storm) fx({ type:'ring', x:t.x, y:t.y, r0:10, r1:W*0.7, color:col, dur:0.9 });
+        hits.forEach((e, i) => { const x = e.x, y = e.y;
+          if (i < 20) { if (storm) { fx({ type:'line', x, y, x2:t.x, y2:t.y - 6, color:col, dur:0.5 }); fx({ type:'ring', x, y, r0:26, r1:3, color:col, dur:0.5 }); }
+            else { const pts = [{ x:x + Math.random()*60 - 30, y:0 }]; for (let k = 1; k < 5; k++) pts.push({ x:x + (Math.random()*36 - 18)*(1 - k/5), y:y*k/5 }); pts.push({ x, y }); fx({ type:'bolt', pts, color:col, dur:0.45 }); fx({ type:'burst', x, y, n:10, sp:70, color:'#ffffff', dur:0.4 }); }
+            fx({ type:'text', text:'-' + fmtNum(Math.round(dmg)), x, y:y - 26, color:col }); }
+          damageEnemy(e, dmg); });
+        t.cd = cdOf(t); t.swing = 0.3; SFX.play(storm ? 'boom' : 'zap'); }
     } else if (isArmy(t)) {   // Player General and the command towers
       const army = armyOf(t), want = Math.min(army.soldiers, SIM_SOLDIERS); t.weight = army.soldiers / want; t.army = army;
       if (t.soldiers.length > want) { for (const s of t.soldiers.slice(want)) G.soldiers = G.soldiers.filter(o => o !== s); t.soldiers.length = want; }
@@ -1640,18 +1693,18 @@ function bar(x, y, w, k, col){ ctx.fillStyle = '#000'; ctx.fillRect(x-w/2-1, y-1
 const $ = id => document.getElementById(id);
 function updateStats(){
   const endless = G.mode === 'endless';
-  $('money').textContent = '💎 ' + Math.floor(myMoney()); $('ruby').textContent = '♦ ' + myRuby(); $('lives').textContent = '♥ ' + G.lives; $('waveLbl').textContent = 'Wave ' + G.wave + (endless ? ' ∞' : '/' + MAX_WAVE);
+  $('money').textContent = '💎 ' + shortMoney(myMoney()); $('lives').textContent = '♥ ' + G.lives + (G.vip ? ' ★' : ''); $('waveLbl').textContent = 'Wave ' + G.wave + (endless ? ' ∞' : '/' + MAX_WAVE);
   const sb = $('startBtn'); sb.disabled = G.waveRunning || !!G.over || !G.started || (!endless && G.wave >= MAX_WAVE);
   sb.textContent = G.waveRunning ? '… Wave ' + G.wave + ' running' : ((!endless && G.wave >= MAX_WAVE) ? 'All waves done' : '▶ Start Wave ' + (G.wave+1));
-  for (const b of document.querySelectorAll('.shopBtn')) { const def = TOWER_DEFS[b.dataset.type]; b.classList.toggle('poor', myMoney() < def.cost[0]); b.classList.toggle('sel', G.shopSel === b.dataset.type); }
-  if (G.coop) $('coopInfo').innerHTML = G.players.map((p, i) => p.gone ? '' : '<div class="' + (i === NET.me ? 'me' : '') + '" style="color:' + PLAYER_COLORS[i] + '">■ P' + (i+1) + (i === 0 ? ' (host)' : '') + (i === NET.me ? ' · you' : '') + '<span style="float:right">💎 ' + Math.floor(p.money) + ' <b style="color:#ff6fa5">♦ ' + p.ruby + '</b></span></div>').join('');
+  for (const b of document.querySelectorAll('.shopBtn')) { const def = TOWER_DEFS[b.dataset.type]; b.classList.toggle('poor', myMoney() < def.cost[0] || !PROFILE.has(b.dataset.type)); b.classList.toggle('sel', G.shopSel === b.dataset.type); }
+  if (G.coop) $('coopInfo').innerHTML = G.players.map((p, i) => p.gone ? '' : '<div class="' + (i === NET.me ? 'me' : '') + '" style="color:' + PLAYER_COLORS[i] + '">■ P' + (i+1) + (i === 0 ? ' (host)' : '') + (i === NET.me ? ' · you' : '') + '<span style="float:right">💎 ' + shortMoney(p.money) + '</span></div>').join('');
   renderInfo(false);
 }
 function refreshShop(){
   const shop = $('shop'); shop.innerHTML = '';
   for (const k in TOWER_DEFS) { const d = TOWER_DEFS[k]; if (d.extra && !extrasAllowed()) continue;
     const b = document.createElement('button'); b.className = 'shopBtn' + (d.extra ? ' extra' : ''); b.dataset.type = k; b.title = d.desc;
-    b.innerHTML = '<canvas width="32" height="32"></canvas><span class="t"><b>' + d.name + '</b><span class="c">💎 ' + shortNum(d.cost[0]) + '</span> <span class="k">[' + d.key + ']</span></span>';
+    b.innerHTML = '<canvas width="32" height="32"></canvas><span class="t"><b>' + (PROFILE.has(k) ? '' : '🔒 ') + d.name + '</b><span class="c">💎 ' + shortNum(d.cost[0]) + '</span> <span class="k">[' + d.key + ']</span></span>';
     b.onclick = () => { G.shopSel = (G.shopSel === k ? null : k); G.towerSel = null; renderInfo(true); SFX.play('click'); }; shop.appendChild(b); }
   refreshShopIcons();
 }
@@ -1671,6 +1724,7 @@ function renderInfo(force){
       rows.push(['Around it', a.units + ' × ' + (t.def.rank === 4 ? 'General' : ORDINAL[t.def.rank + 1] + ' in Cmd' + (a.units > 1 ? 's' : ''))], ['Generals', a.gens.toLocaleString('en-US')], ['Soldiers', a.soldiers.toLocaleString('en-US')]);
       if (w > 1) rows.push(['Each one drawn', '= ' + w.toLocaleString('en-US') + ' soldiers']);
       rows.push(['Soldier dmg', stat(t,'soldierDmg') + ' / 0.5s each'], ['Respawn', stat(t,'respawn') + 's']); }
+    if (t.def.ability) rows.push(['Ability', t.def.ability], ['Hits', stat(t,'targets') === Infinity ? 'every mob' : stat(t,'targets') + ' mobs']);
     if (t.def.crew) rows.push(['Miners', t.def.crew + ' players']);
     if (t.type === 'god') rows.push(['Reload cut', '-' + stat(t,'haste') + 's (min ' + MIN_COOLDOWN + 's)']);
     if (t.type === 'general') rows.push(['Soldiers', stat(t,'soldiers')], ['Soldier HP', stat(t,'soldierHp')], ['Soldier dmg', stat(t,'soldierDmg') + ' / 0.5s'], ['Respawn', stat(t,'respawn') + 's']);
@@ -1686,10 +1740,10 @@ function renderInfo(force){
     if (t.buff) rows.push(['Beacon buff', '+' + Math.round(t.buff*100) + '%']);
     if (G.coop) rows.unshift(['Owner', '<span style="color:' + PLAYER_COLORS[t.owner || 0] + '">P' + ((t.owner || 0) + 1) + (mine ? ' (you)' : '') + '</span>']);
     html = '<h3>' + t.def.name + ' – Lv ' + t.level + (t.level === MAX_LEVEL ? ' (MAX)' : '') + '</h3>' + rows.map(r => '<div class="row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') +
-      (mine ? '<div class="actions"><button class="small up" id="upBtn"' + (!up || myMoney() < cost ? ' disabled' : '') + '>' + (up ? '⬆ Upgrade 💎' + cost.toLocaleString('en-US') : 'MAX') + '</button><button class="small sell" id="sellBtn">Sell 💎' + Math.floor(t.spent*SELL_RATIO) + '</button></div>'
+      (mine ? '<div class="actions"><button class="small up" id="upBtn"' + (!up || myMoney() < cost ? ' disabled' : '') + '>' + (up ? '⬆ Upgrade 💎' + cost.toLocaleString('en-US') : 'MAX') + '</button><button class="small sell" id="sellBtn">Sell 💎' + shortMoney(t.spent*SELL_RATIO) + '</button></div>'
             : '<div class="actions" style="color:var(--muted)">Only P' + ((t.owner || 0) + 1) + ' can upgrade or sell this tower.</div>');
   } else if (G.shopSel) { const d = TOWER_DEFS[G.shopSel]; sig = 'S' + G.shopSel;
-    html = '<h3>' + d.name + ' – 💎' + d.cost[0].toLocaleString('en-US') + '</h3>' + d.desc + '<br><br>Click a grass tile to build. Right-click / Esc to cancel.<br>Upgrades: ' + d.cost.slice(1).map(c => '💎' + c.toLocaleString('en-US')).join(' → ');
+    html = '<h3>' + d.name + ' – 💎' + d.cost[0].toLocaleString('en-US') + '</h3>' + (PROFILE.has(G.shopSel) ? '' : '<b style="color:#ff6fa5">🔒 Unlock it for ♦ ' + d.unlock + ' on the home page.</b><br><br>') + d.desc + '<br><br>Click a grass tile to build. Right-click / Esc to cancel.<br>Upgrades: ' + d.cost.slice(1).map(c => '💎' + c.toLocaleString('en-US')).join(' → ');
   } else { sig = 'none'; html = '<h3>How to play</h3>Pick a tower below, then tap a grass tile to build. Mobs walk the dirt path to the village; each leak costs ♥.' +
     '<details><summary>Mobs (' + shownMobs().length + ')</summary>' + shownMobs().map(d => '<b>' + d.name + '</b> ' + hpText(d) + (d.trick ? ' – ' + d.trick : '')).join('<br>') + '</details>'; }
   if (!force && sig === infoSig) return; infoSig = sig; $('info').innerHTML = html;
@@ -1744,7 +1798,17 @@ function fitStart(){
   for (let i = 0; i < 4 && (ss.scrollWidth > ss.clientWidth || ss.scrollHeight > ss.clientHeight); i++) { z *= 0.96; inner.style.zoom = z; }   // nudge until it really fits
 }
 window.addEventListener('resize', () => { if (G && !G.started) fitStart(); });
+function refreshRubyShop(){
+  const n = PROFILE.rubies;
+  $('rubyShop').innerHTML = '<div class="rubies" title="Kept forever in this browser"><b>♦ ' + n.toLocaleString('en-US') + '</b>' + (n === 1 ? 'ruby' : 'rubies') + '<small>Kill a Black Stone Golem: +1</small></div>' +
+    Object.keys(TOWER_DEFS).filter(k => TOWER_DEFS[k].unlock).map(k => { const d = TOWER_DEFS[k], own = PROFILE.has(k);
+      return '<div><canvas width="32" height="32" data-k="' + k + '"></canvas><span><b>' + d.name + '</b><br>' + d.ability + '<br><small>' + shortNum(d.dmg[0]) + ' damage · 💎 ' + shortNum(d.cost[0]) + ' to build</small></span><button data-k="' + k + '"' + (own || n < d.unlock ? ' disabled' : '') + '>' + (own ? '✔ Unlocked' : '🔒 ♦ ' + d.unlock) + '</button></div>'; }).join('') +
+    '<div class="' + (PROFILE.vip ? 'vip' : '') + '"><span class="star">★</span><span><b>VIP pass</b><br>' + (PROFILE.vip ? 'Active: double hearts' : 'Double hearts, forever') + '<br><small>' + (PROFILE.vip ? 'You cleared Endless wave ' + VIP_WAVE : 'Win it: clear wave ' + VIP_WAVE + ' in Endless') + '</small></span></div>';
+  for (const c of $('rubyShop').querySelectorAll('canvas')) { const x = c.getContext('2d'), s = SPR[sprName(TOWER_DEFS[c.dataset.k].sprite, 1)]; x.imageSmoothingEnabled = false; if (s) x.drawImage(s, 0, 0, 32, 32); }
+  for (const b of $('rubyShop').querySelectorAll('button')) b.onclick = () => { if (PROFILE.buy(b.dataset.k)) { SFX.play('win'); refreshRubyShop(); refreshShop(); } };
+}
 function showStart(){
+  refreshRubyShop();
   const ss = $('startScreen'); ss.style.display = 'flex';
   const grid = $('mapGrid'); grid.innerHTML = '';
   MAPS.forEach((m, i) => { const b = document.createElement('button'); b.className = 'mapBtn' + (i === SEL.map ? ' sel' : ''); const cv = document.createElement('canvas'); mapThumb(m, cv);
@@ -1758,7 +1822,7 @@ function showStart(){
     tr.onclick = () => { if (NET.role === 'guest') return; SEL.diff = k; SFX.play('click'); showStart(); }; tb.appendChild(tr); }
   $('modeCampaign').classList.toggle('sel', SEL.mode === 'campaign'); $('modeEndless').classList.toggle('sel', SEL.mode === 'endless');
   const best = store.get('bd_best_' + SEL.map + '_' + SEL.diff);
-  $('bestLbl').textContent = SEL.mode === 'endless' ? ('Best on this map & difficulty: ' + (best ? best + (best == 1 ? ' wave' : ' waves') : 'none yet')) : 'Clear 10 waves to win. Endless unlocks 18 bonus towers.';
+  $('bestLbl').textContent = SEL.mode === 'endless' ? ('Best on this map & difficulty: ' + (best ? best + (best == 1 ? ' wave' : ' waves') : 'none yet')) : 'Clear 10 waves to win. Endless unlocks 20 bonus towers.';
   $('enemyList').innerHTML = shownMobs().map(d => '<span><b>' + d.name + '</b> ' + hpText(d) + (d.lives > 1 ? ' · ' + d.lives + '♥' : '') + '</span>').join('');
   refreshCoopUI();
   if (NET.role === 'host') broadcast({ t:'lobby', map:SEL.map, diff:SEL.diff, pids:[0, ...NET.conns.map(c => c.pid)] });
@@ -1977,6 +2041,15 @@ const ITW = {
       if (iReady(b, 2.2, dt, m)) { S.fx.push({ type:'line', pts, col:'#ffd23c', w:14, t:0, dur:0.45 }, { type:'line', pts, col:'#fff', w:6, t:0, dur:0.35 });
         iHurt(S, m, iv(b, 'dmg'), '#ffd23c', false, true); S.shake = 0.25; SFX.play('snipe'); } },
     over(S){ iHud(['Lv' + S.tw.lv + ': ' + iFmt(iv(S.tw, 'dmg')) + ' damage', 'Real game: every 200 s']); } },
+  herobrine: { respawnD:420,
+    init(S){ iTower(S, 'herobrine', 70, PY - 70); iMob(S, 'iron1', 230); iMob(S, 'iron2', 420); iWave(S, 'zombie', 3, 60, 10, 420); },
+    tick(S, dt){ const b = S.tw, all = iAlive(S); if (iReady(b, 2.4, dt, all.length)) { for (const m of all) { iBolt(S, [[m.x + Math.random() * 50 - 25, 0], [m.x, m.y - 6]]); iHurt(S, m, iv(b, 'dmg'), '#bfe8ff', false, m.def.boss); } iText(S, b.x + 30, b.y - 40, 'LIGHTNING STORM!', '#bfe8ff', true); S.shake = 0.2; SFX.play('zap'); } },
+    over(S){ iHud(['Lv' + S.tw.lv + ': ' + iFmt(iv(S.tw, 'dmg')) + ' damage', 'Real game: every 10 s']); } },
+  witherstorm: { respawnD:420,
+    init(S){ iTower(S, 'witherstorm', 320, PY - 110); iMob(S, 'iron2', 230); iMob(S, 'iron1', 420); iWave(S, 'zombie', 5, 90, 10, 420); },
+    tick(S, dt){ const b = S.tw, all = iAlive(S); if (iReady(b, 2.4, dt, all.length)) { S.fx.push({ type:'ring', x:b.x, y:b.y, r:330, col:'#c060ff', t:0, dur:0.8 });
+      for (const m of all) { S.fx.push({ type:'line', pts:[[b.x, b.y], [m.x, m.y]], col:'#c060ff', w:5, t:0, dur:0.45 }); iBurst(S, m.x, m.y, '#c060ff', 10, 40); iHurt(S, m, iv(b, 'dmg'), '#d9a0ff', false, m.def.boss); } iText(S, b.x, b.y - 34, 'WORLD DEVOURER!', '#d9a0ff', true); S.shake = 0.25; SFX.play('boom'); } },
+    over(S){ iHud(['Lv' + S.tw.lv + ': ' + iFmt(iv(S.tw, 'dmg')) + ' to every mob', 'Real game: every 15 s']); } },
   cmd4:iCmdCard(4), cmd3:iCmdCard(3), cmd2:iCmdCard(2), cmd1:iCmdCard(1),
   god: { noRange:true,
     init(S){ iTower(S, 'god', 300); iTower(S, 'crossbow', 385, PY - 46, true); iTower(S, 'crossbow', 70, PY - 46, true); iWave(S, 'zombie', 8, 45, 14, 380); },
@@ -2087,7 +2160,7 @@ function introLoad(i){
     chips.push('❤ ' + hpText(d), '🏃 ' + sp, '💔 ' + d.lives + (d.lives > 1 ? ' hearts' : ' heart') + ' if it gets through', '💎 ' + iFmt(d.reward) + ' per kill'); if (d.ruby) chips.push('<i style="color:#ff6fa5;font-style:normal">♦</i> ' + d.ruby + (d.ruby > 1 ? ' rubies' : ' ruby'));
     text = d.trick ? d.trick + '.' : spec.text || '';
   } else { const d = TOWER_DEFS[c.k], span = (a, u) => a[0] === a[MAX_LEVEL-1] ? iFmt(a[0]) + u : iFmt(a[0]) + '–' + iFmt(a[MAX_LEVEL-1]) + u;
-    chips.push('💎 ' + d.cost[0].toLocaleString('en-US') + ' to build');
+    chips.push('💎 ' + d.cost[0].toLocaleString('en-US') + ' to build'); if (d.unlock) chips.push('<i style="color:#ff6fa5;font-style:normal">♦</i> ' + d.unlock + ' rubies to unlock');
     if (d.dmg) chips.push('⚔ ' + span(d.dmg, ' damage'));
     if (d.range) chips.push('◎ ' + (d.range[0] >= 1000 ? 'whole map' : span(d.range, ' tiles')));
     if (d.cooldown) chips.push('⏱ ' + span(d.cooldown, ' s reload'));
@@ -2163,6 +2236,7 @@ function act(m){
     if (!G.started || G.over || !NET.host) return;
     if (m.a === 'place') { const d = TOWER_DEFS[m.type];
       if (m.c < 0 || m.c >= COLS || m.r < 0 || m.r >= ROWS || PATH.has(m.c+','+m.r) || towerAt(m.c, m.r)) return;
+      if (!PROFILE.has(m.type)) { log(LOCKED_MSG, true); SFX.play('deny'); return; }
       if (myMoney() < d.cost[0]) { log('Not enough emeralds!', true); SFX.play('deny'); return; } }
     if (m.a === 'up') { const t = G.towers.find(o => o.id === m.id); if (t && t.level < MAX_LEVEL && myMoney() < t.def.cost[t.level]) { log('Not enough emeralds!', true); SFX.play('deny'); return; } }
     if (m.a === 'sell') G.towerSel = null;
@@ -2205,13 +2279,13 @@ function hostAccept(conn){
     conn.pid = pid; NET.conns.push(conn);
     conn.send({ t:'hello', pid, code:NET.code }); SFX.play('coin'); coopStatus('P' + (pid+1) + ' joined.'); showStart();
   });
-  conn.on('data', d => { if (d && d.t === 'a' && conn.pid && NET.role === 'host') doAct(d, conn.pid); });
+  conn.on('data', d => { if (d && d.t === 'vip') conn.vip = true; else if (d && d.t === 'a' && conn.pid && NET.role === 'host') doAct(d, conn.pid); });
   conn.on('close', () => {
     if (!NET.conns.includes(conn)) return; NET.conns = NET.conns.filter(c => c !== conn);
     if (NET.role !== 'host') return;
     if (G.started) {   // hand the leaver's towers and emeralds to the host so nothing is wasted
       const pl = G.players[conn.pid];
-      if (pl && !pl.gone) { G.players[0].money += pl.money; pl.money = 0; G.players[0].ruby += pl.ruby; pl.ruby = 0; pl.gone = true; for (const t of G.towers) if (t.owner === conn.pid) t.owner = 0; }
+      if (pl && !pl.gone) { G.players[0].money += pl.money; pl.money = 0; pl.gone = true; for (const t of G.towers) if (t.owner === conn.pid) t.owner = 0; }
       log('P' + (conn.pid+1) + ' left. Their towers and emeralds go to P1.'); }
     else { coopStatus('P' + (conn.pid+1) + ' left.'); showStart(); }
   });
@@ -2226,7 +2300,7 @@ const r2 = v => Math.round(v * 100) / 100;
 function hostSend(dt){
   if (!G.started || !NET.conns.length) return;
   NET.sendT += dt; if (NET.sendT < SNAP_EVERY) return; NET.sendT = 0;
-  const snap = { t:'s', w:G.wave, wr:G.waveRunning ? 1 : 0, l:G.lives, sp:G.speed, ov:G.over, p:G.players.map(p => p.gone ? -1 : Math.floor(p.money)), r:G.players.map(p => p.ruby),   // -1 = left the game
+  const snap = { t:'s', w:G.wave, wr:G.waveRunning ? 1 : 0, l:G.lives, sp:G.speed, ov:G.over, p:G.players.map(p => p.gone ? -1 : Math.floor(p.money)), r:G.players.map(p => p.ruby || 0),   // -1 = left the game
     en:G.enemies.filter(e => !e.dead).map(e => [e.id, e.type, Math.round(e.x), Math.round(e.y), Math.round(e.hp*10)/10, e.maxHp, e.flip ? 1 : 0,
       (e.slowT > 0 ? 1 : 0) | (e.poisonT > 0 ? 2 : 0) | (e.burnT > 0 ? 4 : 0) | (e.stunT > 0 ? 8 : 0) | (e.hit > 0 ? 16 : 0), Math.round(e.dist)]),
     tm:r2(G.time),
@@ -2269,7 +2343,7 @@ function guestRecv(d){
     return;
   }
   if (d.t === 's') { if (G.started) applySnap(d); return; }   // ignore stray snapshots once back in the lobby
-  if (d.t === 'hello') { NET.me = d.pid; coopStatus(''); refreshCoopUI(); }
+  if (d.t === 'hello') { NET.me = d.pid; if (PROFILE.vip) NET.host.send({ t:'vip' }); coopStatus(''); refreshCoopUI(); }
   else if (d.t === 'deny') { coopStatus(d.why); leaveCoop(true); }
   else if (d.t === 'lobby') { SEL.map = d.map; SEL.diff = d.diff; SEL.mode = 'endless'; NET.lobby = d.pids; if (G.started) reset(); else showStart(); }
   else if (d.t === 'start') { SEL.map = d.map; SEL.diff = d.diff; startGame(d); }
@@ -2283,9 +2357,9 @@ function hostGone(){
 }
 // turn a snapshot into the same G.* objects render() already knows how to draw
 function applySnap(d){
-  if (!d.wr && d.w > 0 && !d.ov) { const best = +(store.get(bestKey()) || 0); if (d.w > best) store.set(bestKey(), d.w); }   // guests keep a best score too
+  if (!d.wr && d.w > 0 && !d.ov) { const best = +(store.get(bestKey()) || 0); if (d.w > best) store.set(bestKey(), d.w); if (d.w >= VIP_WAVE) PROFILE.winVip(); }   // guests keep a best score too
   G.time = d.tm; G.wave = d.w; G.waveRunning = !!d.wr; G.lives = d.l; if (G.speed !== d.sp) { G.speed = d.sp; $('speedBtn').textContent = 'Speed ×' + G.speed; }
-  d.p.forEach((m, i) => { if (!G.players[i]) G.players[i] = { pid:i, money:0, ruby:0 }; G.players[i].money = Math.max(0, m); G.players[i].ruby = (d.r && d.r[i]) || 0; G.players[i].gone = m < 0; });
+  d.p.forEach((m, i) => { if (!G.players[i]) G.players[i] = { pid:i, money:0 }; G.players[i].money = Math.max(0, m); const r = (d.r && +d.r[i]) || 0; if (i === NET.me && r > (G.players[i].ruby || 0)) PROFILE.add(r - (G.players[i].ruby || 0)); G.players[i].ruby = r; G.players[i].gone = m < 0; });
   const oldE = new Map(G.enemies.map(e => [e.id, e])), oldT = new Map(G.towers.map(t => [t.id, t]));
   G.enemies = d.en.map(([id, type, x, y, hp, maxHp, flip, fl, dd]) => {
     let e = oldE.get(id); if (!e) e = { id, type, def:ENEMY_DEFS[type], x, y, wob:Math.random()*6 };
